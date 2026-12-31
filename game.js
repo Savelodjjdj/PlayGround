@@ -60,6 +60,12 @@
   function draw(){
     ctx.clearRect(0,0,W,H);background();drawRoad();scenery();
     for(const car of traffic){const d=car.z-game.world;if(d>3&&d<430)drawCar(car,d)}
+    // First-person windshield framing: thin roof pillars and a compact dashboard glow.
+    ctx.fillStyle='rgba(10,15,16,.92)';
+    ctx.beginPath();ctx.moveTo(0,H*.66);ctx.lineTo(W*.025,H*.66);ctx.lineTo(W*.09,H*.92);ctx.lineTo(0,H*.92);ctx.closePath();ctx.fill();
+    ctx.beginPath();ctx.moveTo(W,H*.66);ctx.lineTo(W*.975,H*.66);ctx.lineTo(W*.91,H*.92);ctx.lineTo(W,H*.92);ctx.closePath();ctx.fill();
+    const dash=ctx.createLinearGradient(0,H*.82,0,H);dash.addColorStop(0,'rgba(29,35,33,.25)');dash.addColorStop(.25,'rgba(8,12,12,.94)');dash.addColorStop(1,'#080b0c');ctx.fillStyle=dash;ctx.fillRect(0,H*.82,W,H*.18);
+    ctx.strokeStyle='rgba(205,211,196,.12)';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(W*.5-H*.08,H*.9);ctx.lineTo(W*.5-H*.025,H*.78);ctx.moveTo(W*.5+H*.08,H*.9);ctx.lineTo(W*.5+H*.025,H*.78);ctx.stroke();
     if(game.speed>1){ctx.strokeStyle='rgba(226,224,205,.12)';ctx.lineWidth=1;for(let i=0;i<18;i++){const x=((i*173+now*.026)%W),y=((i*89+now*.11)%(H*.66));if(y>H*.29){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-3,y+8);ctx.stroke()}}}
   }
   function toast(message){ui.toast.textContent=message;ui.toast.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>ui.toast.classList.remove('show'),2100)}
