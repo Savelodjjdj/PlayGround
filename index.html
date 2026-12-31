@@ -50,7 +50,51 @@
 .road:before{left:50%;width:10px;background:repeating-linear-gradient(#eee 0 38px,transparent 38px 76px)}
 .world{filter:saturate(.95)}
 #world{bottom:0;top:44%;height:56%;transition:transform .12s}
-#dialog{bottom:22%}@media(max-width:700px){#cab{width:92vw;height:42vw;bottom:-8%}.steer{width:84px;height:84px;right:43%;top:24%;border-width:9px}.road{height:60%}}
+#dialog{bottom:22%}
+/* CRISP VISUAL POLISH */
+#game{-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.sky{background:linear-gradient(180deg,#8eaabd 0%,#c4d1d4 72%,#dde2df 100%)}
+.sun{filter:blur(.2px);box-shadow:0 0 70px 18px rgba(255,235,177,.55)}
+.cloud{filter:blur(.35px);box-shadow:0 7px 10px rgba(80,100,110,.08)}
+.road{background:linear-gradient(90deg,#666e70 0%,#858b8c 46%,#777e7f 54%,#62696a 100%);box-shadow:inset 0 18px 20px rgba(255,255,255,.12)}
+.road:before{filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
+.sidewalk{background:linear-gradient(#d9ddd9,#bbc2be);border-top:2px solid #edf0ec}
+.house{background:linear-gradient(135deg,#7a8991,#5e6d75);border:1px solid rgba(40,55,60,.18);box-shadow:inset 8px 0 rgba(255,255,255,.04)}
+.window{background:#f4dba0;box-shadow:18px 0 #f4dba0,36px 0 #f4dba0,0 18px #f4dba0,18px 18px #f4dba0,36px 18px #f4dba0,0 0 8px #f6d89a}
+.tree:before{background:linear-gradient(135deg,#78927a,#526c58);border:1px solid rgba(50,70,53,.18)}
+.lamp:before{background:#fff1bc;box-shadow:0 0 18px 5px rgba(255,232,166,.72)}
+#cab:before{background:linear-gradient(135deg,#b4ccd3 0%,#7e989f 54%,#4f656d 100%);border-color:#1e292b;box-shadow:inset 0 0 45px rgba(255,255,255,.12)}
+#cab:after{background:linear-gradient(#604632,#38281f);border-top:2px solid #806149}
+.dashboard{background:linear-gradient(135deg,#454c49,#252a29);border:1px solid #555d59;box-shadow:inset 0 12px 18px rgba(255,255,255,.035)}
+.steer{box-shadow:0 4px 9px rgba(0,0,0,.45),inset 0 0 0 3px #303532}
+.panel{box-shadow:0 10px 28px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18)}
+.task{background:rgba(26,40,44,.94)}
+.control{backdrop-filter:blur(8px);box-shadow:0 6px 16px rgba(0,0,0,.22)}
+#dialog{box-shadow:0 16px 42px rgba(0,0,0,.38)}
+
+@media(max-width:700px){#cab{width:92vw;height:42vw;bottom:-8%}.steer{width:84px;height:84px;right:43%;top:24%;border-width:9px}.road{height:60%}}
+
+
+/* CRISP VISUAL POLISH */
+#game{-webkit-font-smoothing:antialiased;text-rendering:geometricPrecision}
+.sky{background:linear-gradient(180deg,#8eaabd 0%,#c4d1d4 72%,#dde2df 100%)}
+.sun{filter:blur(.2px);box-shadow:0 0 70px 18px rgba(255,235,177,.55)}
+.cloud{filter:blur(.35px);box-shadow:0 7px 10px rgba(80,100,110,.08)}
+.road{background:linear-gradient(90deg,#666e70 0%,#858b8c 46%,#777e7f 54%,#62696a 100%);box-shadow:inset 0 18px 20px rgba(255,255,255,.12)}
+.road:before{filter:drop-shadow(0 1px 0 rgba(0,0,0,.2))}
+.sidewalk{background:linear-gradient(#d9ddd9,#bbc2be);border-top:2px solid #edf0ec}
+.house{background:linear-gradient(135deg,#7a8991,#5e6d75);border:1px solid rgba(40,55,60,.18);box-shadow:inset 8px 0 rgba(255,255,255,.04)}
+.window{background:#f4dba0;box-shadow:18px 0 #f4dba0,36px 0 #f4dba0,0 18px #f4dba0,18px 18px #f4dba0,36px 18px #f4dba0,0 0 8px #f6d89a}
+.tree:before{background:linear-gradient(135deg,#78927a,#526c58);border:1px solid rgba(50,70,53,.18)}
+.lamp:before{background:#fff1bc;box-shadow:0 0 18px 5px rgba(255,232,166,.72)}
+#cab:before{background:linear-gradient(135deg,#b4ccd3 0%,#7e989f 54%,#4f656d 100%);border-color:#1e292b;box-shadow:inset 0 0 45px rgba(255,255,255,.12)}
+#cab:after{background:linear-gradient(#604632,#38281f);border-top:2px solid #806149}
+.dashboard{background:linear-gradient(135deg,#454c49,#252a29);border:1px solid #555d59;box-shadow:inset 0 12px 18px rgba(255,255,255,.035)}
+.steer{box-shadow:0 4px 9px rgba(0,0,0,.45),inset 0 0 0 3px #303532}
+.panel{box-shadow:0 10px 28px rgba(0,0,0,.28);border:1px solid rgba(255,255,255,.18)}
+.task{background:rgba(26,40,44,.94)}
+.control{backdrop-filter:blur(8px);box-shadow:0 6px 16px rgba(0,0,0,.22)}
+#dialog{box-shadow:0 16px 42px rgba(0,0,0,.38)}
 
 @media(max-width:700px){.task{width:46vw;padding:9px}.task h3{font-size:12px}.stats{gap:8px;padding:8px}.stat b{font-size:15px}#hud{left:8px;right:8px;top:8px}.passenger{transform:translateX(-50%) scale(.75);bottom:12%}.stat:nth-child(3){display:none}#controls{bottom:8px}.control{width:50px;height:50px}.control.drive{width:72px}.card h1{font-size:28px}}
 </style></head>
