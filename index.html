@@ -445,7 +445,7 @@ button{font:inherit;color:inherit}
       <p>Тихий зимний вечер, тёплые окна и пассажиры, которым по пути. Плавно трогайтесь, тормозите заранее и довезите каждого до нужной остановки.</p>
       <div class="card-features"><span>Вид из кабины</span><span>Заказы и остановки</span><span>Тихое радио</span></div>
       <button id="startBtn" type="button">Начать смену</button>
-      <div class="keys">Клавиатура: A / D — руль · W — газ · S — тормоз<br>На телефоне: кнопки руля и педали</div>
+      <div class="keys">Клавиатура: A / D — руль и повороты у перекрёстков · W — газ · S — тормоз<br>На телефоне: кнопки руля и педали</div>
     </div>
   </div>
 </div>
@@ -599,7 +599,7 @@ let traffic = [], pedWalkers = [], trafficSeed = 7781, worldTime = 0;
 let mapExpanded = false, mapHoverMini = null, mapHoverFull = null, mapSelectedStop = null;
 let money = 1240, rep = 78, fuel = 72;
 let speed = 0, steer = 0, carX = 2.0, lateralVel = 0, gasAmt = 0, brakeAmt = 0;
-const TURN_MAX_SPEED = 45, TURN_MIN_SPEED = 2.0, MIN_TURN_R = 1.8;
+const TURN_RATE_REF = 45, TURN_COMFORT = 28, TURN_MIN_SPEED = 2.0, MIN_TURN_R = 0.9, MAX_TURN_R = 9.5;
 let yaw = 0, camYaw = 0, camShift = 0, activeTurn = null;
 let turnWarnUntil = 0, turnSignalDir = 0, blinkerOn = false, blinkerAcc = 0;
 let gas = false, brake = false, keyLeft = false, keyRight = false, pointerLeft = false, pointerRight = false;
@@ -1390,13 +1390,18 @@ function updateHUD() {
 const TURN_LANE = 2.0;
 
 function turnRadiusFor(kmh) {
-  const k = clamp(kmh / TURN_MAX_SPEED, 0, 1);
-  return 3.0 + Math.pow(k, 1.25) * 8.5;
+  const k = clamp(kmh / MAX_SPEED, 0, 1);
+  return 2.6 + Math.pow(k, 1.15) * 7.0;
 }
 
 function turnEntryZone(sign, kmh) {
   const r = turnRadiusFor(kmh);
-  return sign > 0 ? r + TURN_LANE : Math.max(2.6, r - TURN_LANE);
+  return sign > 0 ? r + TURN_LANE : Math.max(2.2, r - TURN_LANE);
+}
+
+function turnNeighborAt(ev, sign) {
+  if (!route || !ev || ev.idx < 1 || ev.idx >= route.nodes.length - 1) return -1;
+  return neighborAfter(route.nodes[ev.idx], route.nodes[ev.idx - 1], sign);
 }
 
 function nextAheadEvent(maxZ) {
@@ -1446,10 +1451,10 @@ function beginActiveTurn(ev, sign) {
   }
   const base = routeFrame(progress);
   const evZ = ev.d - progress;
-  const rDes = turnRadiusFor(speed);
-  let R = sign > 0 ? evZ - TURN_LANE : evZ + TURN_LANE;
-  if (R < MIN_TURN_R) R = MIN_TURN_R;
-  R = Math.min(R, rDes + 4.5);
+  // The arc radius is chosen so the exit lines up with the right lane of the
+  // new street. Very high-speed entries also produce a wide, gentle arc.
+  let R = evZ - sign * TURN_LANE;
+  R = clamp(R, MIN_TURN_R, MAX_TURN_R);
   const p0 = routePoseAt(progress, carX, 0);
   const right = rightOfHeading(base.heading);
   activeTurn = {
@@ -2726,12 +2731,30 @@ function updateDriving(dt) {
   }
   if (!canDrive) { speed = 0; lateralVel = 0; yaw = 0; activeTurn = null; return; }
 
+  // Holding a turn direction before a junction prepares the corner: the taxi
+  // straightens in its lane and brakes to a safe speed, then turns at the
+  // crossroads. Late presses at speed still turn, just wider and louder.
+  let prepTurn = null;
+  if (!activeTurn && steerInput !== 0) {
+    const ev = nextAheadEvent(80);
+    if (ev && turnNeighborAt(ev, steerInput) >= 0) {
+      const evZ = ev.d - progress;
+      const zone = turnEntryZone(steerInput, speed);
+      const vNow = speed / 3.6, vSafe = TURN_COMFORT / 3.6;
+      const brakeDist = vNow > vSafe ? (vNow * vNow - vSafe * vSafe) / (2 * 7.5) : 0;
+      if (evZ > zone && evZ <= zone + brakeDist + 6) prepTurn = ev;
+    }
+  }
+
   let acc = 0;
   if (gasAmt > 0 && fuel > 0) {
-    acc += gasAmt * 20.5 * Math.max(0, 1 - Math.pow(speed / 96, 1.5));
+    const engineFactor = activeTurn ? 0.32 : prepTurn ? 0.12 : 1;
+    acc += gasAmt * 20.5 * engineFactor * Math.max(0, 1 - Math.pow(speed / 96, 1.5));
   }
   acc -= 1.6 + speed * 0.025; // rolling resistance and engine braking
   if (brakeAmt > 0) acc -= brakeAmt * 34;
+  if (prepTurn && speed > TURN_COMFORT) acc -= clamp((speed - TURN_COMFORT) * 3.2, 0, 34);
+  if (activeTurn && speed > TURN_COMFORT) acc -= clamp((speed - TURN_COMFORT) * 2.4, 0, 28);
   if (speed <= 0 && acc < 0) acc = 0;
   speed = clamp(speed + acc * dt, 0, MAX_SPEED);
   if (speed < 0.02 && !gas) speed = 0;
@@ -2744,7 +2767,7 @@ function updateDriving(dt) {
     if (steerInput !== activeTurn.sign && activeTurn.angle < 0.24) {
       abortActiveTurn();
     } else if (speed > 0.65) {
-      const k = clamp(speed / TURN_MAX_SPEED, 0, 1);
+      const k = clamp(speed / TURN_RATE_REF, 0, 1);
       const turnRate = lerp(1.7, 0.72, k) * clamp(speed / 5, 0.25, 1);
       activeTurn.angle = Math.min(Math.PI / 2, activeTurn.angle + turnRate * dt);
       activeTurn.lastRate = turnRate;
@@ -2758,7 +2781,11 @@ function updateDriving(dt) {
     const sp = clamp(speed / MAX_SPEED, 0, 1);
     const maxYaw = lerp(0.46, 0.15, sp);
     const yawRate = lerp(1.25, 0.42, sp) * clamp(speed / 8, 0, 1);
-    if (steerInput !== 0 && speed > TURN_MIN_SPEED) {
+    const centreRate = lerp(1.9, 0.72, sp) * clamp(speed / 6, 0.35, 1) + 0.35;
+    if (prepTurn) {
+      // Stay straight in the lane while braking for the upcoming corner.
+      yaw += clamp(-yaw, -centreRate * dt, centreRate * dt);
+    } else if (steerInput !== 0 && speed > TURN_MIN_SPEED) {
       const counterSteer = yaw * steerInput < -0.02;
       if (counterSteer && speed > 34) {
         // Direction changes at speed require straightening first.
@@ -2768,25 +2795,25 @@ function updateDriving(dt) {
         yaw += clamp(targetYaw - yaw, -yawRate * dt, yawRate * dt);
       }
     } else {
-      const centreRate = lerp(1.9, 0.72, sp) * clamp(speed / 6, 0.35, 1) + 0.35;
       yaw += clamp(-yaw, -centreRate * dt, centreRate * dt);
     }
     if (speed < TURN_MIN_SPEED) yaw += clamp(-yaw, -2.6 * dt, 2.6 * dt);
 
     // Near a junction, holding left/right commits to a real 90-degree turn.
+    // There is no hard speed cut-off: cornering drag slows the car through the
+    // arc, so fast entries are simply wider, slower and squeakier.
     if (steerInput !== 0) {
       const ev = nextAheadEvent(46);
       if (ev) {
         const evZ = ev.d - progress;
         const zone = turnEntryZone(steerInput, speed);
-        if (evZ <= zone && evZ > 0.3) {
+        if (evZ <= zone && evZ > 0.25) {
           if (speed < TURN_MIN_SPEED) {
-            const now = performance.now();
-            if (now > turnWarnUntil) { turnWarnUntil = now + 2200; toast('Нельзя поворачивать на месте — начните движение'); }
-          } else if (speed > TURN_MAX_SPEED) {
-            const now = performance.now();
-            if (now > turnWarnUntil) { turnWarnUntil = now + 1500; toast('Слишком быстро для поворота — притормозите'); }
-          } else if (evZ > 1.2) {
+            if (!gas) {
+              const now = performance.now();
+              if (now > turnWarnUntil) { turnWarnUntil = now + 2200; toast('Нельзя поворачивать на месте — начните движение'); }
+            }
+          } else {
             beginActiveTurn(ev, steerInput);
           }
         }
