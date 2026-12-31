@@ -36,23 +36,41 @@ button{font:inherit;color:inherit}
 .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#d9953a,#f3c572);border-radius:inherit;transition:width .15s linear}
 
 /* Map */
-.map-panel{position:absolute;z-index:28;left:14px;top:78px;width:270px;padding:8px 10px 9px;background:rgba(15,26,31,.84);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.25);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
-.map-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.map-title{font-size:9px;letter-spacing:1.1px;color:#aebcbb;font-weight:800;text-transform:uppercase}
-#mapToggle{border:0;background:rgba(255,255,255,.08);border-radius:8px;padding:4px 8px;color:#dce6e4;font-size:10px;cursor:pointer;pointer-events:auto;line-height:1.1;white-space:nowrap}
-#mapToggle:hover{background:rgba(255,255,255,.16)}
-.map-body{margin-top:4px}
+.map-panel{position:absolute;z-index:28;right:14px;top:122px;width:268px;padding:8px 10px 8px;background:rgba(15,26,31,.86);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 24px rgba(0,0,0,.25);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.map-head{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.map-title{font-size:9px;letter-spacing:1.1px;color:#aebcbb;font-weight:800;text-transform:uppercase;white-space:nowrap}
+.map-actions{display:flex;gap:5px;flex:0 0 auto}
+.map-btn{border:0;background:rgba(255,255,255,.08);border-radius:8px;padding:4px 7px;color:#dce6e4;font-size:9.5px;cursor:pointer;pointer-events:auto;line-height:1.1;white-space:nowrap;touch-action:manipulation}
+.map-btn:hover{background:rgba(255,255,255,.16)}
+.map-btn.accent{color:#ffe0a6;background:rgba(239,182,93,.14)}
+.map-btn.accent:hover{background:rgba(239,182,93,.24)}
+.map-body{margin-top:6px}
 .map-panel.collapsed{width:auto}
-.map-panel.collapsed .map-body{display:none}
-#cityMap{display:block;width:100%;height:auto;overflow:visible}
-.map-road{fill:none;stroke:rgba(190,205,205,.13);stroke-width:6;stroke-linecap:round}
-.map-route{fill:none;stroke:rgba(239,182,93,.30);stroke-width:1.7;stroke-dasharray:3 4;stroke-linecap:round}
-.map-stop circle{fill:#31464a;stroke:#9bb1ae;stroke-width:1.4;transition:.25s}
-.map-stop text{fill:#c9d5d3;font-size:9px;font-weight:700;paint-order:stroke;stroke:rgba(12,22,26,.88);stroke-width:2.5px;stroke-linejoin:round}
-.map-stop.is-pickup circle{fill:#efb65d;stroke:#ffe5b4;filter:drop-shadow(0 0 5px rgba(239,182,93,.8))}
-.map-stop.is-pickup text{fill:#ffdda1}
-.map-stop.is-dest circle{fill:#6cc0a8;stroke:#d4fff2;filter:drop-shadow(0 0 5px rgba(108,192,168,.8))}
-.map-stop.is-dest text{fill:#a8ebd8}
+.map-panel.collapsed .map-body,.map-panel.collapsed .map-title{display:none}
+#cityMap{display:block;width:100%;height:auto;aspect-ratio:13/8;border-radius:10px;background:#101b21;border:1px solid rgba(255,255,255,.07);cursor:pointer;touch-action:manipulation}
+.map-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;font-size:9px;color:#9fb0af}
+.map-legend{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.map-legend span{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.map-legend i{width:6px;height:6px;border-radius:50%;display:inline-block;background:#8fa3a5}
+.map-legend .lg-me{width:0;height:0;border-radius:0;border-left:4px solid transparent;border-right:4px solid transparent;border-bottom:7px solid #f3c36a;background:transparent}
+.map-legend .lg-goal{background:#efb65d;box-shadow:0 0 5px rgba(239,182,93,.7)}
+.map-legend .lg-pax{background:#6f9ed0}
+.map-legend .lg-stop{background:#8fa3a5}
+.map-status{color:#ffd898;font-weight:600;white-space:nowrap}
+
+/* Fullscreen map */
+.map-full{position:absolute;z-index:72;inset:0;display:flex;align-items:center;justify-content:center;padding:14px;background:rgba(6,12,17,.9)}
+.map-full-card{width:min(1040px,100%);max-height:100%;display:flex;flex-direction:column;gap:9px;padding:13px 15px 11px;background:rgba(15,26,31,.98);border:1px solid rgba(239,182,93,.25);border-radius:18px;box-shadow:0 26px 70px rgba(0,0,0,.55)}
+.map-full-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.map-full-head b{font-size:15px;color:#ffe0a6;letter-spacing:.2px}
+.map-full-head small{display:block;font-size:10px;color:#9fb0af;margin-top:2px;font-weight:500}
+.map-full-stage{position:relative;flex:1 1 auto;min-height:180px;height:min(62vh,600px);border-radius:12px;overflow:hidden;border:1px solid rgba(255,255,255,.08);background:#101b21}
+#mapBig{display:block;width:100%;height:100%;cursor:crosshair}
+.map-full-foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;font-size:11px;color:#b8c6c4}
+.map-full-foot .map-legend{font-size:11px;gap:11px}
+#mapInfo{color:#ffe1a8;font-weight:600;min-height:15px}
+#mapClose{background:rgba(255,255,255,.1);color:#eef4f2;border:1px solid rgba(255,255,255,.16);border-radius:10px;padding:8px 13px;font-size:12px;font-weight:700;cursor:pointer;touch-action:manipulation}
+#mapClose:hover{background:rgba(255,255,255,.18)}
 
 /* Navigation + messages */
 .nav{position:absolute;z-index:32;left:50%;top:14px;transform:translateX(-50%);display:flex;align-items:center;gap:10px;padding:8px 14px 8px 9px;border-radius:14px;width:max-content;max-width:min(320px,50vw);pointer-events:none}
@@ -172,7 +190,7 @@ button{font:inherit;color:inherit}
   .toast{top:calc(190px + env(safe-area-inset-top,0px))}
 }
 @media (min-width:701px) and (max-width:820px){
-  .map-panel{width:220px}
+  .map-panel{top:calc(190px + env(safe-area-inset-top,0px));width:220px}
 }
 @media (max-width:700px){
   #hud{left:8px;right:8px;top:calc(8px + env(safe-area-inset-top,0px));gap:6px}
@@ -191,12 +209,21 @@ button{font:inherit;color:inherit}
   .nav-text b{font-size:10px;letter-spacing:.2px}
   .nav-text span{font-size:9px;max-width:140px}
   .toast{top:calc(140px + env(safe-area-inset-top,0px));font-size:11px;padding:7px 11px}
-  .map-panel{top:calc(76px + env(safe-area-inset-top,0px));left:8px;width:auto;padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:40}
+  #game.map-panel-open .toast{top:calc(386px + env(safe-area-inset-top,0px))}
+  .map-panel{top:calc(138px + env(safe-area-inset-top,0px));right:8px;left:auto;width:auto;padding:0;background:transparent;border:0;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;z-index:40}
   .map-panel.collapsed .map-head{background:rgba(15,26,31,.9);border:1px solid var(--line);border-radius:10px;padding:4px 7px}
+  .map-panel.collapsed .map-actions{gap:4px}
   .map-panel .map-title{display:none}
-  #mapToggle{padding:7px 8px;font-size:10px}
-  .map-panel:not(.collapsed){top:calc(76px + env(safe-area-inset-top,0px));width:min(270px,calc(100vw - 16px));padding:7px 9px 8px;background:rgba(15,26,31,.95);border:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+  .map-btn{padding:7px 8px;font-size:10px}
+  .map-panel:not(.collapsed){top:calc(138px + env(safe-area-inset-top,0px));right:8px;width:min(276px,calc(100vw - 16px));padding:7px 9px 8px;background:rgba(15,26,31,.96);border:1px solid var(--line);box-shadow:0 12px 28px rgba(0,0,0,.35);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
   .map-panel:not(.collapsed) .map-title{display:block}
+  .map-full{padding:8px}
+  .map-full-card{padding:10px 10px 9px;border-radius:14px;gap:7px}
+  .map-full-head b{font-size:13px}.map-full-head small{font-size:9px}
+  .map-full-stage{flex:0 0 auto;height:auto;aspect-ratio:3/2;min-height:0}
+  .map-full-foot{font-size:10px;gap:6px}
+  .map-full-foot .map-legend{font-size:10px;gap:8px}
+  #mapClose{padding:7px 10px;font-size:11px}
   .radio{position:fixed;top:calc(79px + env(safe-area-inset-top,0px));right:8px;bottom:auto;width:62px;height:29px;font-size:9px;border-radius:9px;padding:0 6px;background:rgba(15,26,31,.9);z-index:41}
   .radio small{display:none}
   #cockpit{height:184px}
@@ -220,7 +247,19 @@ button{font:inherit;color:inherit}
   .card p{font-size:12px}
 }
 @media (max-height:540px){
-  .map-panel{display:none}
+  .map-panel,.map-panel:not(.collapsed){top:calc(86px + env(safe-area-inset-top,0px));right:10px;width:210px;padding:5px 7px 6px;background:rgba(15,26,31,.9);border:1px solid var(--line);box-shadow:0 8px 20px rgba(0,0,0,.28);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+  .map-panel.collapsed{width:auto;padding:0;background:transparent;border:0;box-shadow:none}
+  .map-panel .map-title{display:none}
+  .map-btn{padding:5px 8px;font-size:10px}
+  .map-foot{display:none}
+  .map-full{padding:8px}
+  .map-full-card{height:100%;gap:6px;padding:9px 12px 8px}
+  .map-full-head small{display:none}
+  .map-full-head b{font-size:14px}
+  .map-full-stage{flex:1 1 auto;height:auto;min-height:0;aspect-ratio:auto}
+  .map-full-foot{font-size:10.5px;gap:6px}
+  .map-full-foot .map-legend{font-size:10.5px;gap:9px}
+  #mapClose{padding:6px 10px;font-size:11px}
   #cockpit{height:138px}
   .cluster{width:min(300px,42vw);height:74px;bottom:60px;grid-template-columns:62px 1fr 50px;padding:5px 8px;border-radius:20px 20px 10px 10px}
   .speedo{width:58px;height:58px}.speedo-val b{font-size:17px}
@@ -290,24 +329,46 @@ button{font:inherit;color:inherit}
   <aside class="panel map-panel" id="mapPanel" aria-label="Карта города">
     <div class="map-head">
       <span class="map-title">Карта города</span>
-      <button id="mapToggle" type="button" aria-expanded="true">Свернуть</button>
+      <div class="map-actions">
+        <button id="mapToggle" class="map-btn" type="button" aria-expanded="true">Свернуть</button>
+        <button id="mapExpand" class="map-btn accent" type="button" aria-expanded="false">Развернуть карту</button>
+      </div>
     </div>
     <div class="map-body">
-      <svg id="cityMap" viewBox="0 0 250 146" role="img" aria-label="Карта города с остановками: Центр, 5 Садовая, Библиотека, Парковая улица, Автовокзал, Набережная">
-        <path class="map-road" d="M8 46 C60 34 146 48 242 38"/>
-        <path class="map-road" d="M36 8 C42 58 54 102 48 142"/>
-        <path class="map-road" d="M158 8 C146 54 162 98 184 142"/>
-        <path class="map-road" d="M6 112 C76 98 168 122 244 104"/>
-        <path class="map-route" d="M42 28 C72 18 124 18 158 30 C186 40 210 56 216 78 C220 96 198 104 180 108 C152 116 128 86 108 76 C86 66 68 96 48 112"/>
-        <g class="map-stop" data-stop="Центр"><circle cx="42" cy="28" r="4.2"/><text x="50" y="22">Центр</text></g>
-        <g class="map-stop" data-stop="5 Садовая"><circle cx="158" cy="30" r="4.2"/><text x="166" y="23">5 Садовая</text></g>
-        <g class="map-stop" data-stop="Библиотека"><circle cx="108" cy="76" r="4.2"/><text x="116" y="70">Библиотека</text></g>
-        <g class="map-stop" data-stop="Парковая улица"><circle cx="48" cy="112" r="4.2"/><text x="56" y="129">Парковая улица</text></g>
-        <g class="map-stop" data-stop="Автовокзал"><circle cx="216" cy="78" r="4.2"/><text x="246" y="64" text-anchor="end">Автовокзал</text></g>
-        <g class="map-stop" data-stop="Набережная"><circle cx="180" cy="108" r="4.2"/><text x="189" y="128">Набережная</text></g>
-      </svg>
+      <canvas id="cityMap" width="520" height="320" role="img" aria-label="Карта города: улицы, маршрут, остановки и пассажиры"></canvas>
+      <div class="map-foot">
+        <div class="map-legend">
+          <span><i class="lg-me"></i>вы</span>
+          <span><i class="lg-goal"></i>цель</span>
+          <span><i class="lg-pax"></i>пассажир</span>
+          <span><i class="lg-stop"></i>остановка</span>
+        </div>
+        <span class="map-status" id="mapStatus">Маршрут</span>
+      </div>
     </div>
   </aside>
+
+  <div id="mapFull" class="map-full" role="dialog" aria-modal="true" aria-label="Подробная карта города" hidden>
+    <div class="map-full-card">
+      <div class="map-full-head">
+        <div>
+          <b>Карта города</b>
+          <small>Улицы, остановки, маршрут и пассажиры · нажмите на остановку, чтобы узнать улицу</small>
+        </div>
+        <button id="mapClose" type="button">Закрыть карту</button>
+      </div>
+      <div class="map-full-stage"><canvas id="mapBig" aria-label="Подробная карта города с названиями улиц и остановок"></canvas></div>
+      <div class="map-full-foot">
+        <div class="map-legend">
+          <span><i class="lg-me"></i>такси</span>
+          <span><i class="lg-goal"></i>цель маршрута</span>
+          <span><i class="lg-pax"></i>пассажиры</span>
+          <span><i class="lg-stop"></i>остановки</span>
+        </div>
+        <span id="mapInfo">Выберите остановку на карте</span>
+      </div>
+    </div>
+  </div>
 
   <div class="nav panel" id="nav">
     <div class="nav-arrow"><svg id="navArrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 19 11h-4.5v10h-5V11H5z" fill="currentColor"/></svg></div>
@@ -390,13 +451,74 @@ const ROAD_HALF = 5.6, EYE = 1.35, MAX_SPEED = 90, ACT_RADIUS = 45, PROMPT_RADIU
 
 const STOPS = ['Центр', '5 Садовая', 'Библиотека', 'Парковая улица', 'Автовокзал', 'Набережная'];
 const rides = [
-  { name: 'Марина', from: 'Библиотека', to: '5 Садовая', text: 'До «5 Садовой», пожалуйста. Только не гоните — вечер такой уютный.', mood: 'Спокойно', pickup: 420, distance: 1350 },
-  { name: 'Дмитрий', from: 'Центр', to: 'Автовокзал', text: 'Успеем к автобусу? Он уходит через десять минут. Можно чуть быстрее.', mood: 'Торопится', pickup: 400, distance: 1700 },
-  { name: 'Анна', from: 'Парковая улица', to: 'Набережная', text: 'Можно чуть потеплее? И музыку бы потише... Люблю, когда едут спокойно.', mood: 'Задумчиво', pickup: 380, distance: 1450 },
-  { name: 'Пётр', from: '5 Садовая', to: 'Центр', text: 'Довезите до центра, буду очень признателен. Вечером город особенно хорош.', mood: 'Благодушно', pickup: 430, distance: 1550 }
+  { name: 'Марина', from: 'Библиотека', to: '5 Садовая', text: 'До «5 Садовой», пожалуйста. Только не гоните — вечер такой уютный.', mood: 'Спокойно', pickup: 0, distance: 0 },
+  { name: 'Дмитрий', from: 'Центр', to: 'Автовокзал', text: 'Успеем к автобусу? Он уходит через десять минут. Можно чуть быстрее.', mood: 'Торопится', pickup: 0, distance: 0 },
+  { name: 'Анна', from: 'Парковая улица', to: 'Набережная', text: 'Можно чуть потеплее? И музыку бы потише... Люблю, когда едут спокойно.', mood: 'Задумчиво', pickup: 0, distance: 0 },
+  { name: 'Пётр', from: '5 Садовая', to: 'Центр', text: 'Довезите до центра, буду очень признателен. Вечером город особенно хорош.', mood: 'Благодушно', pickup: 0, distance: 0 }
 ];
 
+/* ---------- City road network: grid streets, stops and real path routing ---------- */
+const COLS = 5, ROWS = 4, XSTEP = 320, YSTEP = 240;
+const CITY_W = (COLS - 1) * XSTEP, CITY_H = (ROWS - 1) * YSTEP;
+const H_STREETS = ['Северная улица', 'Садовая улица', 'Парковая улица', 'Набережная улица'];
+const V_STREETS = ['Заречная улица', 'Библиотечный переулок', 'Центральная улица', 'Вокзальная улица', 'Речная улица'];
+const STOP_NODE = {
+  'Центр': { c: 2, r: 1 },
+  '5 Садовая': { c: 3, r: 1 },
+  'Библиотека': { c: 1, r: 2 },
+  'Парковая улица': { c: 0, r: 2 },
+  'Автовокзал': { c: 4, r: 0 },
+  'Набережная': { c: 2, r: 3 }
+};
+const WAIT_PAX = { 'Центр': 1, '5 Садовая': 1, 'Парковая улица': 1, 'Набережная': 1 };
+const START_STOP = 'Центр';
+const nodeId = (c, r) => r * COLS + c;
+const nodeCol = id => id % COLS;
+const nodeRow = id => Math.floor(id / COLS);
+const nodeWorld = id => ({ x: nodeCol(id) * XSTEP, y: nodeRow(id) * YSTEP });
+function stopWorld(name) { const n = STOP_NODE[name]; return { x: n.c * XSTEP, y: n.r * YSTEP }; }
+function stopAddress(name) { const n = STOP_NODE[name]; return V_STREETS[n.c] + ' · ' + H_STREETS[n.r]; }
+
+function findPath(fromStop, toStop) {
+  const start = nodeId(STOP_NODE[fromStop].c, STOP_NODE[fromStop].r);
+  const goal = nodeId(STOP_NODE[toStop].c, STOP_NODE[toStop].r);
+  const N = COLS * ROWS;
+  const dist = new Array(N).fill(Infinity), prev = new Array(N).fill(-1), used = new Array(N).fill(false);
+  dist[start] = 0;
+  for (let k = 0; k < N; k++) {
+    let u = -1, best = Infinity;
+    for (let i = 0; i < N; i++) if (!used[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u < 0) break;
+    used[u] = true;
+    if (u === goal) break;
+    const c = nodeCol(u), r = nodeRow(u);
+    const nb = [];
+    if (c > 0) nb.push(nodeId(c - 1, r));
+    if (c < COLS - 1) nb.push(nodeId(c + 1, r));
+    if (r > 0) nb.push(nodeId(c, r - 1));
+    if (r < ROWS - 1) nb.push(nodeId(c, r + 1));
+    for (const v of nb) {
+      const w = nodeCol(v) !== c ? XSTEP : YSTEP;
+      if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; }
+    }
+  }
+  const nodes = [];
+  for (let cur = goal; cur !== -1; cur = prev[cur]) {
+    nodes.unshift(cur);
+    if (cur === start) break;
+  }
+  if (nodes[0] !== start) nodes.unshift(start);
+  const pts = nodes.map(nodeWorld);
+  let lastHeading = 0;
+  for (let i = 1; i < pts.length; i++) lastHeading = Math.atan2(pts[i].y - pts[i - 1].y, pts[i].x - pts[i - 1].x);
+  return { from: fromStop, to: toStop, nodes, pts, length: dist[goal] || 0, lastHeading };
+}
+
 let ride = 0, phase = 'pickup', progress = 0, running = false;
+let route = null, routeEvents = [], playerStop = START_STOP;
+let navArrowAngle = 0, lastShownArrow = null;
+let traffic = [], pedWalkers = [], trafficSeed = 7781, worldTime = 0;
+let mapExpanded = false, mapHoverMini = null, mapHoverFull = null, mapSelectedStop = null;
 let money = 1240, rep = 78, fuel = 72;
 let speed = 0, steer = 0, carX = 2.0, lateralVel = 0, gasAmt = 0, brakeAmt = 0;
 let gas = false, brake = false, keyLeft = false, keyRight = false, pointerLeft = false, pointerRight = false;
@@ -417,6 +539,8 @@ const hud = {
   clock: $('#clock'), tripMeter: $('#tripMeter'), stopLabel: $('#stopLabel'), stopName: $('#stopName'), stopSub: $('#stopSub'),
   wheel: $('#wheel'), toast: $('#toast'), dialog: $('#dialog'), result: $('#result'), fade: $('#fade'),
   radio: $('#radio'), lightBtn: $('#lightBtn'), heatBtn: $('#heatBtn'), mapPanel: $('#mapPanel'), mapToggle: $('#mapToggle'),
+  mapExpand: $('#mapExpand'), mapClose: $('#mapClose'), cityMap: $('#cityMap'), mapBig: $('#mapBig'),
+  mapFull: $('#mapFull'), mapStatus: $('#mapStatus'), mapInfo: $('#mapInfo'),
   taskPanel: $('.task'), navPanel: $('#nav')
 };
 
@@ -433,7 +557,7 @@ function measureHud() {
 }
 
 const currentRide = () => rides[ride % rides.length];
-const routeLength = () => phase === 'pickup' ? currentRide().pickup : currentRide().distance;
+const routeLength = () => route ? route.length : 0;
 const remaining = () => Math.max(0, routeLength() - progress);
 const targetName = () => phase === 'pickup' ? currentRide().from : currentRide().to;
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
@@ -589,12 +713,409 @@ function syncAux() {
   hud.heatBtn.classList.toggle('active', heatOn);
 }
 
-function updateMap() {
-  const r = currentRide();
-  document.querySelectorAll('.map-stop').forEach(g => {
-    g.classList.toggle('is-pickup', phase === 'pickup' && g.dataset.stop === r.from);
-    g.classList.toggle('is-dest', (phase === 'trip' || phase === 'arrived' || phase === 'boarding') && g.dataset.stop === r.to);
+/* ---------- Route planning + minimap / fullscreen map ---------- */
+function rebuildRouteEvents() {
+  routeEvents = [];
+  if (!route || route.nodes.length < 2) return;
+  let acc = 0;
+  for (let i = 1; i < route.nodes.length; i++) {
+    const a = route.pts[i - 1], b = route.pts[i];
+    acc += Math.hypot(b.x - a.x, b.y - a.y);
+    // Cross streets and signals sit at intermediate junctions; the last node is the stop itself
+    if (i < route.nodes.length - 1) {
+      routeEvents.push({ d: acc, node: route.nodes[i], idx: i, phase: (i * 1.73) % SIGNAL_PERIOD });
+    }
+  }
+  route.length = acc;
+}
+
+function setRoute(fromStop, toStop, kind) {
+  route = findPath(fromStop, toStop);
+  if (kind === 'pickup') currentRide().pickup = route.length;
+  else if (kind === 'trip') currentRide().distance = route.length;
+  rebuildRouteEvents();
+  progress = 0;
+  navArrowAngle = 0; lastShownArrow = null;
+  resetTraffic();
+  updateMap();
+}
+
+function routeFrame(dist) {
+  if (!route || !route.pts.length) return { x: 0, y: 0, heading: 0, seg: 0, nodeIndex: 0, distToNext: 0 };
+  const pts = route.pts, d = clamp(dist, 0, route.length);
+  if (pts.length === 1) return { x: pts[0].x, y: pts[0].y, heading: 0, seg: 0, nodeIndex: 0, distToNext: 0 };
+  let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d <= acc + len + 0.001 || i === pts.length - 1) {
+      const f = len > 0 ? clamp((d - acc) / len, 0, 1) : 0;
+      return {
+        x: lerp(a.x, b.x, f), y: lerp(a.y, b.y, f),
+        heading: Math.atan2(b.y - a.y, b.x - a.x),
+        seg: i - 1, nodeIndex: i, distToNext: Math.max(0, acc + len - d)
+      };
+    }
+    acc += len;
+  }
+  const last = pts[pts.length - 1];
+  return { x: last.x, y: last.y, heading: route.lastHeading || 0, seg: pts.length - 2, nodeIndex: pts.length - 1, distToNext: 0 };
+}
+
+function upcomingTurn() {
+  if (!route || route.pts.length < 3) return 0;
+  const d = clamp(progress, 0, route.length);
+  const pts = route.pts;
+  let acc = 0;
+  for (let i = 1; i < pts.length; i++) {
+    const a = pts[i - 1], b = pts[i];
+    const len = Math.hypot(b.x - a.x, b.y - a.y);
+    if (d <= acc + len + 0.001 || i === pts.length - 1) {
+      if (i - 1 >= pts.length - 2) return 0;
+      if (acc + len - d > 85) return 0;
+      const c = pts[i + 1];
+      const h1 = Math.atan2(b.y - a.y, b.x - a.x);
+      const h2 = Math.atan2(c.y - b.y, c.x - b.x);
+      let diff = h2 - h1;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) < 0.3) return 0;
+      return diff > 0 ? 90 : -90;
+    }
+    acc += len;
+  }
+  return 0;
+}
+
+function updateMapStatus() {
+  let text = 'Маршрут';
+  if (phase === 'pickup' || phase === 'trip') text = targetName() + ' · ' + distText(remaining());
+  else if (phase === 'boarding') text = 'Посадка пассажира';
+  else if (phase === 'arrived') text = 'Заказ выполнен';
+  else if (phase === 'transition') text = 'Новый заказ…';
+  if (hud.mapStatus && hud.mapStatus.textContent !== text) hud.mapStatus.textContent = text;
+}
+
+function updateMap() { updateMapStatus(); }
+
+const mapBgCache = new Map();
+function fitMap(w, h, full) {
+  const compact = full && (w < 560 || h < 340);
+  const padX = compact ? 16 : full ? 62 : 15;
+  const padT = compact ? 22 : full ? 44 : 16;
+  const padB = compact ? 24 : full ? 42 : 18;
+  const availW = Math.max(10, w - padX * 2), availH = Math.max(10, h - padT - padB);
+  const scale = Math.min(availW / CITY_W, availH / CITY_H);
+  return {
+    scale, full, compact,
+    ox: (w - CITY_W * scale) / 2,
+    oy: padT + (availH - CITY_H * scale) / 2,
+    roadW: compact ? clamp(scale * 36, 5.5, 8) : full ? clamp(scale * 28, 8, 15) : clamp(scale * 34, 4.6, 7)
+  };
+}
+
+function mapRoundRect(g, x, y, w, h, r) {
+  r = Math.min(r, w * 0.5, h * 0.5);
+  g.beginPath();
+  g.moveTo(x + r, y);
+  g.lineTo(x + w - r, y); g.quadraticCurveTo(x + w, y, x + w, y + r);
+  g.lineTo(x + w, y + h - r); g.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+  g.lineTo(x + r, y + h); g.quadraticCurveTo(x, y + h, x, y + h - r);
+  g.lineTo(x, y + r); g.quadraticCurveTo(x, y, x + r, y);
+  g.closePath();
+}
+
+function getMapBg(w, h, dpr, full, T) {
+  const key = [Math.round(w), Math.round(h), dpr, full ? 1 : 0].join('|');
+  if (mapBgCache.has(key)) return mapBgCache.get(key);
+  const bg = document.createElement('canvas');
+  bg.width = Math.max(1, Math.round(w * dpr)); bg.height = Math.max(1, Math.round(h * dpr));
+  const g = bg.getContext('2d');
+  g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const X = wx => T.ox + wx * T.scale, Y = wy => T.oy + wy * T.scale;
+  g.fillStyle = '#0e191f'; g.fillRect(0, 0, w, h);
+  const glow = g.createRadialGradient(w * 0.5, h * 0.45, 4, w * 0.5, h * 0.45, Math.max(w, h) * 0.7);
+  glow.addColorStop(0, 'rgba(50,76,82,.24)'); glow.addColorStop(1, 'rgba(8,15,20,0)');
+  g.fillStyle = glow; g.fillRect(0, 0, w, h);
+
+  // Dark city blocks between the streets
+  const inset = T.roadW * 0.5 + (full ? 3.5 : 2.2);
+  for (let r = 0; r < ROWS - 1; r++) {
+    for (let c = 0; c < COLS - 1; c++) {
+      const x1 = X(c * XSTEP) + inset, x2 = X((c + 1) * XSTEP) - inset;
+      const y1 = Y(r * YSTEP) + inset, y2 = Y((r + 1) * YSTEP) - inset;
+      if (x2 - x1 < 2 || y2 - y1 < 2) continue;
+      mapRoundRect(g, x1, y1, x2 - x1, y2 - y1, full ? 5 : 3);
+      g.fillStyle = (c + r) % 2 ? '#1a2931' : '#17262d'; g.fill();
+      g.strokeStyle = 'rgba(148,173,175,.07)'; g.lineWidth = 1; g.stroke();
+      // faint rooftops / courtyards inside the block
+      const bw = x2 - x1, bh = y2 - y1;
+      if (bw > 34 && bh > 22) {
+        const pad = full ? 9 : 5;
+        g.fillStyle = 'rgba(42,65,72,.42)';
+        const count = full ? 3 : 2;
+        for (let i = 0; i < count; i++) {
+          const bx = x1 + pad + (bw - pad * 2) * (i / count) + 1;
+          const by = y1 + pad + ((i + c) % 2) * (bh - pad * 2) * 0.28;
+          const bw2 = (bw - pad * 2) / count - (full ? 6 : 3);
+          const bh2 = (bh - pad * 2) * (0.42 + ((i + r) % 2) * 0.16);
+          if (bw2 > 3 && bh2 > 3) { mapRoundRect(g, bx, by, bw2, bh2, 2); g.fill(); }
+        }
+      }
+    }
+  }
+
+  // Light-grey road grid with darker sidewalks / edges
+  const drawLines = (color, width, dash) => {
+    g.strokeStyle = color; g.lineWidth = width; g.lineCap = 'round'; g.lineJoin = 'round';
+    g.setLineDash(dash || []);
+    g.beginPath();
+    for (let r = 0; r < ROWS; r++) { const y = Y(r * YSTEP); g.moveTo(X(0), y); g.lineTo(X(CITY_W), y); }
+    for (let c = 0; c < COLS; c++) { const x = X(c * XSTEP); g.moveTo(x, Y(0)); g.lineTo(x, Y(CITY_H)); }
+    g.stroke();
+    g.setLineDash([]);
+  };
+  drawLines('#4e6266', T.roadW + (full ? 4.5 : 3));
+  drawLines('#adb9ba', T.roadW);
+  drawLines('rgba(82,99,101,.5)', full ? 1.3 : 0.9, [T.roadW * 1.5, T.roadW * 1.7]);
+
+  if (full) {
+    const compact = T.compact;
+    const fsH = compact ? clamp(Math.round(T.scale * 34), 7.3, 9) : clamp(Math.round(T.scale * 17), 10, 13);
+    g.font = '700 ' + fsH + 'px "Segoe UI",Arial,sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'alphabetic';
+    g.lineJoin = 'round';
+    const hLabelX = compact ? [0.375, 0.125, 0.625, 0.875] : [0.375, 0.125, 0.70, 0.875];
+    const hGap = compact ? 4.2 : 6;
+    H_STREETS.forEach((name, r) => {
+      const x = X(CITY_W * hLabelX[r]);
+      const y = Y(r * YSTEP) - T.roadW * 0.5 - hGap;
+      g.lineWidth = compact ? 2.4 : 3.2; g.strokeStyle = 'rgba(8,16,21,.88)'; g.strokeText(name, x, y);
+      g.fillStyle = compact ? 'rgba(203,216,213,.76)' : 'rgba(203,216,213,.72)'; g.fillText(name, x, y);
+    });
+    const vNames = compact
+      ? ['Заречная ул.', 'Библиотечный пер.', 'Центральная ул.', 'Вокзальная ул.', 'Речная ул.']
+      : V_STREETS;
+    const vLabelY = compact ? [0.166, 0.166, 0.833, 0.833, 0.50] : [0.50, 0.166, 0.166, 0.833, 0.50];
+    vNames.forEach((name, c) => {
+      g.save();
+      const x = X(c * XSTEP) - T.roadW * 0.5 - (compact ? 4.2 : 7);
+      const y = Y(CITY_H * vLabelY[c]);
+      g.translate(x, y); g.rotate(-Math.PI / 2);
+      g.lineWidth = compact ? 2.4 : 3.2; g.strokeStyle = 'rgba(8,16,21,.88)'; g.strokeText(name, 0, 0);
+      g.fillStyle = compact ? 'rgba(203,216,213,.76)' : 'rgba(203,216,213,.72)'; g.fillText(name, 0, 0);
+      g.restore();
+    });
+  }
+  mapBgCache.set(key, bg);
+  return bg;
+}
+
+const mapSizes = new WeakMap();
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(entries => {
+    for (const e of entries) {
+      mapSizes.set(e.target, { w: e.contentRect.width, h: e.contentRect.height });
+      if (e.target === hud.mapBig) updateMapInfo();
+    }
   });
+  ro.observe(hud.cityMap); ro.observe(hud.mapBig);
+}
+
+function drawCityMap(cv, full, t, dpr) {
+  if (!route || (full && !mapExpanded)) return;
+  let size = mapSizes.get(cv);
+  if (!size || !size.w || !size.h) {
+    const rect = cv.getBoundingClientRect();
+    size = { w: rect.width, h: rect.height };
+  }
+  if (size.w < 24 || size.h < 24) return;
+  const dprEff = Math.min(2, dpr || window.devicePixelRatio || 1);
+  const w = size.w, h = size.h;
+  const bw = Math.max(1, Math.round(w * dprEff)), bh = Math.max(1, Math.round(h * dprEff));
+  if (cv.width !== bw || cv.height !== bh) { cv.width = bw; cv.height = bh; }
+  const g = cv.getContext('2d');
+  g.setTransform(dprEff, 0, 0, dprEff, 0, 0);
+  g.clearRect(0, 0, w, h);
+  const T = fitMap(w, h, full);
+  const bg = getMapBg(w, h, dprEff, full, T);
+  g.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, w, h);
+  const X = wx => T.ox + wx * T.scale, Y = wy => T.oy + wy * T.scale;
+  const r = currentRide();
+  const pf = routeFrame(progress);
+  const px = X(pf.x), py = Y(pf.y);
+  const pickupPhase = phase === 'pickup';
+  const target = phase === 'pickup' ? r.from : (phase === 'trip' || phase === 'boarding' || phase === 'arrived') ? r.to : null;
+  const pulsing = phase === 'pickup' || phase === 'trip';
+  const nearGoal = pulsing && remaining() <= PROMPT_RADIUS;
+  const pulse = 0.5 + 0.5 * Math.sin(t * 4.2);
+
+  // Route: full path (dim) and remaining part (warm amber)
+  if (route.pts.length > 1) {
+    g.lineJoin = 'round'; g.lineCap = 'round';
+    g.beginPath();
+    route.pts.forEach((p, i) => { const sx = X(p.x), sy = Y(p.y); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); });
+    g.strokeStyle = 'rgba(176,190,188,.30)'; g.lineWidth = full ? 4 : 2.2; g.stroke();
+
+    const remPts = [{ x: pf.x, y: pf.y }];
+    for (let i = pf.nodeIndex; i < route.pts.length; i++) remPts.push(route.pts[i]);
+    if (remPts.length > 1) {
+      const trace = () => { g.beginPath(); remPts.forEach((p, i) => { const sx = X(p.x), sy = Y(p.y); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); }); };
+      trace(); g.strokeStyle = 'rgba(239,182,93,.22)'; g.lineWidth = full ? 11 : 6; g.stroke();
+      trace(); g.strokeStyle = '#f0bd6c'; g.lineWidth = full ? 3.8 : 2.3; g.stroke();
+    }
+  }
+
+  // Live traffic dots moving along the route
+  if (traffic.length && route.length > 10) {
+    for (const car of traffic) {
+      if (car.s < 0 || car.s > route.length) continue;
+      const cf = routeFrame(car.s);
+      g.beginPath(); g.arc(X(cf.x), Y(cf.y), full ? 3.2 : 1.9, 0, Math.PI * 2);
+      g.fillStyle = car.color; g.globalAlpha = 0.9; g.fill(); g.globalAlpha = 1;
+      g.strokeStyle = 'rgba(8,15,19,.7)'; g.lineWidth = 1; g.stroke();
+    }
+  }
+
+  // Stops, waiting passengers and labels
+  const compactMap = full && (w < 560 || h < 340);
+  const fs = compactMap ? 9.2 : full ? 12.5 : 9;
+  const srBase = compactMap ? 4.2 : full ? 5.6 : 3.1;
+  for (const name of STOPS) {
+    const sw = stopWorld(name), sx = X(sw.x), sy = Y(sw.y);
+    const isTarget = name === target;
+    const isPickupTarget = pickupPhase && isTarget;
+    const isDestTarget = !pickupPhase && isTarget && phase !== 'transition';
+    const hovered = (full ? mapHoverFull : mapHoverMini) === name;
+    const selected = mapSelectedStop === name;
+    const near = Math.hypot(sw.x - pf.x, sw.y - pf.y) <= 300;
+    let col = '#3c5155', strokeCol = '#9bafaf';
+    if (isPickupTarget) { col = '#efb65d'; strokeCol = '#ffe7bc'; }
+    else if (isDestTarget) { col = '#6cc0a8'; strokeCol = '#d8fff4'; }
+
+    if (isTarget && pulsing) {
+      const pr = srBase * (1.9 + pulse * 1.15);
+      g.beginPath(); g.arc(sx, sy, pr, 0, Math.PI * 2);
+      g.strokeStyle = isPickupTarget ? 'rgba(239,182,93,' + (0.58 - pulse * 0.36) + ')' : 'rgba(108,192,168,' + (0.58 - pulse * 0.36) + ')';
+      g.lineWidth = full ? 2.2 : 1.5; g.stroke();
+      g.beginPath(); g.arc(sx, sy, srBase * 1.25, 0, Math.PI * 2);
+      g.fillStyle = isPickupTarget ? 'rgba(239,182,93,.18)' : 'rgba(108,192,168,.18)'; g.fill();
+    }
+    if (selected || hovered) {
+      g.beginPath(); g.arc(sx, sy, srBase + (full ? 4.5 : 3), 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(244,234,215,.75)'; g.lineWidth = 1.3; g.stroke();
+    }
+    if (nearGoal && isTarget) {
+      g.beginPath(); g.arc(sx, sy, srBase * 1.7, 0, Math.PI * 2);
+      g.strokeStyle = 'rgba(255,236,196,' + (0.35 + pulse * 0.55) + ')'; g.lineWidth = 1.6; g.stroke();
+    }
+    g.beginPath(); g.arc(sx, sy, srBase, 0, Math.PI * 2);
+    g.fillStyle = col; g.fill();
+    g.strokeStyle = strokeCol; g.lineWidth = full ? 1.7 : 1.15; g.stroke();
+
+    // Waiting passengers: blue dots; the current pickup gets a yellow dot
+    let paxX = 0, paxY = 0, pax = false;
+    if (isPickupTarget) {
+      pax = true; paxX = sx - srBase * 1.75; paxY = sy - srBase * 1.5; col = '#ffd166';
+    } else if (WAIT_PAX[name] && !(phase === 'pickup' && name === r.from) && !(phase === 'trip' && name === r.to)) {
+      pax = true; paxX = sx - srBase * 1.8; paxY = sy + srBase * 1.35; col = '#6f9ed0';
+    }
+    if (pax) {
+      const pr = full ? 3.4 : 2.1;
+      g.beginPath(); g.arc(paxX, paxY, pr, 0, Math.PI * 2);
+      g.fillStyle = col; g.fill();
+      g.strokeStyle = 'rgba(8,15,19,.9)'; g.lineWidth = full ? 1.4 : 1; g.stroke();
+    }
+
+    const showLabel = full || isTarget || near || hovered || selected;
+    if (showLabel) {
+      g.font = (isTarget ? '800 ' : '600 ') + fs + 'px "Segoe UI",Arial,sans-serif';
+      g.textBaseline = 'middle';
+      let tx, ly, align;
+      if (compactMap) {
+        const place = {
+          'Центр': [0, -(srBase + 9), 'center'],
+          '5 Садовая': [srBase + 4, 0, 'left'],
+          'Библиотека': [0, -(srBase + 9), 'center'],
+          'Парковая улица': [-(srBase + 1), srBase + 12, 'left'],
+          'Автовокзал': [0, -(srBase + 9), 'right'],
+          'Набережная': [0, srBase + 12, 'center']
+        }[name] || [srBase + 5, -7, 'left'];
+        tx = sx + place[0]; ly = sy + place[1]; align = place[2];
+      } else {
+        const rightSide = sx > w - (full ? 105 : 62);
+        align = rightSide ? 'right' : 'left';
+        const dx = rightSide ? -(srBase + (full ? 7 : 4.5)) : srBase + (full ? 7 : 4.5);
+        tx = sx + dx; ly = sy - (full ? 11 : 7);
+        if (sy < T.oy + 16) ly = sy + srBase + (full ? 12 : 8);
+      }
+      g.textAlign = align;
+      g.lineJoin = 'round';
+      g.lineWidth = full ? 3.4 : 2.6; g.strokeStyle = 'rgba(7,13,17,.94)'; g.strokeText(name, tx, ly);
+      g.fillStyle = isPickupTarget ? '#ffdda1' : isDestTarget ? '#a8ebd8' : (hovered || selected) ? '#f2f7f6' : '#c4d1d0';
+      g.fillText(name, tx, ly);
+    }
+  }
+
+  // Passenger on board: blue dot beside the taxi
+  if (phase === 'trip') {
+    const bx = px - Math.cos(pf.heading) * (full ? 15 : 9.5), by = py - Math.sin(pf.heading) * (full ? 15 : 9.5);
+    g.beginPath(); g.arc(bx, by, full ? 4.4 : 2.7, 0, Math.PI * 2);
+    g.fillStyle = '#6f9ed0'; g.fill(); g.strokeStyle = 'rgba(8,15,19,.92)'; g.lineWidth = full ? 1.5 : 1.1; g.stroke();
+  }
+
+  // Player taxi arrow
+  const as = full ? 1.35 : 0.92;
+  g.save();
+  g.translate(px, py);
+  g.beginPath(); g.arc(0, 0, 11 * as, 0, Math.PI * 2);
+  g.fillStyle = 'rgba(243,195,106,.18)'; g.fill();
+  g.rotate(pf.heading || 0);
+  g.beginPath();
+  g.moveTo(9.5 * as, 0); g.lineTo(-6.5 * as, -5.6 * as); g.lineTo(-3.2 * as, 0); g.lineTo(-6.5 * as, 5.6 * as);
+  g.closePath();
+  g.fillStyle = '#f6c872'; g.fill();
+  g.strokeStyle = '#16262a'; g.lineWidth = 1.8 * as; g.lineJoin = 'round'; g.stroke();
+  g.restore();
+  updateMapStatus();
+}
+
+function hitStopOnMap(cv, ev, full) {
+  const rect = cv.getBoundingClientRect();
+  if (rect.width < 10) return null;
+  const x = ev.clientX - rect.left, y = ev.clientY - rect.top;
+  const T = fitMap(rect.width, rect.height, full);
+  let best = null, bestD = full ? 24 : 17;
+  for (const name of STOPS) {
+    const sw = stopWorld(name);
+    const d = Math.hypot(T.ox + sw.x * T.scale - x, T.oy + sw.y * T.scale - y);
+    if (d < bestD) { bestD = d; best = name; }
+  }
+  return best;
+}
+
+function updateMapInfo() {
+  if (!hud.mapInfo) return;
+  if (mapSelectedStop) {
+    const r = currentRide();
+    let extra = '';
+    if (phase === 'pickup' && mapSelectedStop === r.from) extra = ' · ждёт ' + r.name;
+    else if ((phase === 'trip' || phase === 'boarding') && mapSelectedStop === r.to) extra = ' · ваша цель';
+    hud.mapInfo.textContent = 'Остановка «' + mapSelectedStop + '» · ' + stopAddress(mapSelectedStop) + extra;
+  } else {
+    hud.mapInfo.textContent = 'Выберите остановку на карте';
+  }
+}
+
+function setMapExpanded(on) {
+  mapExpanded = !!on;
+  hud.mapFull.hidden = !mapExpanded;
+  hud.mapExpand.setAttribute('aria-expanded', String(mapExpanded));
+  if (mapExpanded) {
+    hud.toast.classList.remove('show');
+    updateMapInfo();
+  }
+  measureHud();
 }
 
 function updateStopLabelContent() {
@@ -657,7 +1178,12 @@ function updateHUD() {
       hud.navtitle.textContent = 'ЕДЬТЕ К ОСТАНОВКЕ';
       hud.navdist.textContent = targetName() + ' · ' + distText(left);
     }
-    hud.navArrow.style.transform = 'rotate(0deg)';
+    const turn = upcomingTurn();
+    navArrowAngle = turn;
+    if (lastShownArrow !== navArrowAngle) {
+      lastShownArrow = navArrowAngle;
+      hud.navArrow.style.transform = 'rotate(' + navArrowAngle + 'deg)';
+    }
     hud.action.hidden = !showAction;
     if (showAction) {
       hud.action.textContent = phase === 'pickup' ? 'Посадка' : 'Завершить поездку';
@@ -688,6 +1214,7 @@ function updateHUD() {
     lastNavTitle = hud.navtitle.textContent;
     measureHud();
   }
+  updateMapStatus();
 }
 
 /* ---------- Trip flow ---------- */
@@ -702,6 +1229,7 @@ function openDialog() {
   if (phase !== 'pickup' || remaining() > ACT_RADIUS + 0.1 || speed > 4.5) return;
   phase = 'boarding'; speed = 0; clearDrivingInput();
   const r = currentRide();
+  setRoute(r.from, r.to, 'trip');
   $('#npcAvatar').textContent = r.name.charAt(0);
   $('#npcName').textContent = r.name;
   $('#npcMood').textContent = 'Настроение: ' + r.mood.toLowerCase();
@@ -734,7 +1262,8 @@ function startTrip(v) {
   if (phase !== 'boarding') return;
   hud.dialog.hidden = true;
   const r = currentRide();
-  phase = 'trip'; progress = 0; speed = 0; carX = 2.0; clearDrivingInput();
+  phase = 'trip'; speed = 0; carX = 2.0; clearDrivingInput();
+  setRoute(r.from, r.to, 'trip');
   tripFine = 0; cleanTrip = true; warmChoice = (v === 'warm'); overspeedNotice = false;
   if (v === 'warm') { heatOn = true; fuel = Math.max(0, fuel - 1.5); }
   if (v === 'rude') {
@@ -753,6 +1282,7 @@ function finishTrip() {
   if (phase !== 'trip' || remaining() > 0 || speed > 4.5) return;
   const r = currentRide();
   phase = 'arrived'; speed = 0; clearDrivingInput();
+  playerStop = r.to;
   const fare = 180;
   const distBonus = Math.round((r.distance / 1000 * 95) / 5) * 5;
   const cleanBonus = (cleanTrip && tripFine === 0) ? 60 : 0;
@@ -790,7 +1320,8 @@ function nextRide() {
   transitionTimer = setTimeout(() => {
     hud.result.hidden = true;
     ride++;
-    phase = 'pickup'; progress = 0; speed = 0; carX = 2.0; clearDrivingInput();
+    phase = 'pickup'; speed = 0; carX = 2.0; clearDrivingInput();
+    setRoute(playerStop, currentRide().from, 'pickup');
     tripFine = 0; cleanTrip = true; warmChoice = false; overspeedNotice = false; shake = 0;
     updateMap(); updateStopLabelContent(); updateHUD();
     setTimeout(() => hud.fade.classList.remove('on'), 140);
@@ -799,6 +1330,150 @@ function nextRide() {
       if (phase === 'pickup') toast('Новый заказ: ' + currentRide().name + ' · остановка «' + currentRide().from + '»');
     }, 850);
   }, 460);
+}
+
+/* ---------- Traffic, traffic lights and pedestrians ---------- */
+const SIGNAL_PERIOD = 22;
+const CAR_KINDS = {
+  sedan: { w: 1.78, h: 1.36, len: 4.35, vmax: 11.6, label: 'седан', noun: 'седаном' },
+  van: { w: 1.96, h: 1.92, len: 4.9, vmax: 10.2, label: 'фургон', noun: 'фургоном' },
+  bus: { w: 2.24, h: 2.72, len: 6.4, vmax: 8.4, label: 'автобус', noun: 'автобусом' }
+};
+const CAR_COLORS = ['#59656d', '#3f5870', '#6b4048', '#8b7b68', '#475850'];
+const CAR_LANES = [2.05, 4.0];
+let lastPedProgress = 0;
+
+function signalPhase(t, offset) {
+  const p = ((t + offset) % SIGNAL_PERIOD + SIGNAL_PERIOD) % SIGNAL_PERIOD;
+  if (p < 10) return 0;   // green for cars
+  if (p < 12) return 1;   // amber
+  return 2;               // red for cars, pedestrians cross
+}
+
+function resetTraffic() {
+  traffic = [];
+  const rng = mulberry32(9103 + ride * 137 + trafficSeed);
+  const kinds = ['sedan', 'van', 'sedan', 'bus', 'van'];
+  const len = route ? route.length : 320;
+  const maxAhead = Math.max(80, Math.min(225, len - 16));
+  for (let i = 0; i < 5; i++) {
+    const dir = (i === 1 || i === 4) ? -1 : 1;
+    const laneIdx = i % 2;
+    const kind = kinds[(i + ride) % kinds.length];
+    const k = CAR_KINDS[kind];
+    const zRel = 38 + (i + rng() * 0.6) * (maxAhead - 38) / 5;
+    traffic.push({
+      kind, color: CAR_COLORS[(i + ride * 2) % CAR_COLORS.length],
+      dir, laneX: dir * CAR_LANES[laneIdx],
+      s: progress + zRel,
+      speed: k.vmax * (0.55 + rng() * 0.25), vmax: k.vmax,
+      braking: false, wobble: rng() * 6.28
+    });
+  }
+  // Sidewalk walkers live in relative coordinates ahead of the taxi
+  const prng = mulberry32(3317);
+  pedWalkers = [];
+  const coats = ['#7a5a48', '#4d5f6e', '#6a4b54', '#586552', '#73594a'];
+  const hats = ['#d7b06a', '#3b4b59', '#704b45', '#4e5860'];
+  for (let i = 0; i < 9; i++) {
+    const side = i % 2 ? 1 : -1;
+    pedWalkers.push({
+      rel: 7 + i * 12.5 + prng() * 7,
+      side, x: side * (6.85 + prng() * 0.75),
+      walkSpeed: (0.55 + prng() * 0.5) * (prng() > 0.5 ? 1 : -1),
+      coat: coats[i % coats.length], hat: hats[i % hats.length],
+      ph: prng() * 6.28, bag: prng() > 0.45, scale: 0.92 + prng() * 0.14
+    });
+  }
+  lastPedProgress = progress;
+}
+
+function updateTraffic(dt, t) {
+  worldTime = t;
+  if (traffic.length) {
+    const len = route ? route.length : 320;
+    for (const car of traffic) {
+      let zrel = car.s - progress;
+      if (zrel < -28 || zrel > 285) {
+        // Recycle in the fog ahead, never popping in near the taxi
+        car.s = progress + 150 + Math.random() * 75;
+        car.speed = car.vmax * 0.72;
+        car.braking = false;
+        zrel = car.s - progress;
+      }
+      let target = car.vmax;
+
+      // Obey traffic lights at route intersections (stop before crosswalk)
+      for (const ev of routeEvents) {
+        const evZ = ev.d - progress;
+        if (evZ < -16 || evZ > 60) continue;
+        const lineZ = evZ - 9.6;
+        const gapToLine = lineZ - zrel;
+        const st = signalPhase(t, ev.phase);
+        if (st !== 0 && gapToLine > -1.4) {
+          const dist = Math.max(0, gapToLine);
+          const lim = Math.min(car.vmax, Math.max(0, (dist - 1.6) * 1.15));
+          if (lim < target) target = lim;
+        }
+      }
+
+      // Keep a safe distance from the player and other cars ahead
+      let nearestGap = Infinity;
+      if (Math.abs(carX - car.laneX) < 1.55) {
+        const gap = car.dir > 0 ? progress - car.s : car.s - progress;
+        if (gap > 0 && gap < nearestGap) nearestGap = gap;
+      }
+      for (const other of traffic) {
+        if (other === car || other.dir !== car.dir) continue;
+        if (Math.abs(other.laneX - car.laneX) > 1.45) continue;
+        const gap = car.dir > 0 ? other.s - car.s : car.s - other.s;
+        if (gap > 0 && gap < nearestGap) nearestGap = gap;
+      }
+      if (nearestGap < 38) {
+        const safe = 5.6 + car.speed * (car.dir < 0 ? 0.8 : 0.65);
+        if (nearestGap < safe + 15) {
+          const lim = Math.max(0, (nearestGap - 4.6) * 1.15);
+          if (lim < target) target = lim;
+        }
+      }
+
+      // Cars slow gently before the player and yield when approaching a busy junction
+      if (nearestGap > 0 && nearestGap < 24 && car.dir < 0) target = Math.min(target, Math.max(0, (nearestGap - 5) * 1.1));
+      const accel = target > car.speed ? 2.5 : 8.8;
+      const dv = clamp(target - car.speed, -accel * dt, accel * dt);
+      if (dv < -0.06) car.braking = true;
+      else if (dv > 0.18 || car.speed < 0.3) car.braking = false;
+      car.speed = clamp(car.speed + dv, 0, car.vmax);
+      car.s += car.dir * car.speed * dt;
+    }
+
+    // Collision with the player's taxi
+    if (running && crashCooldown <= 0 && (phase === 'pickup' || phase === 'trip')) {
+      for (const car of traffic) {
+        const zrel = car.s - progress;
+        const k = CAR_KINDS[car.kind];
+        const reach = k.len * 0.5 + 1.5;
+        if (Math.abs(zrel) < reach && Math.abs(car.laneX - carX) < 1.55) {
+          triggerCrash('столкновение с ' + (car.dir < 0 ? 'встречной машиной' : k.noun + ' впереди'));
+          // Nudge the hit car onward so it clears the lane instead of trapping the taxi
+          car.s += car.dir * 7.5;
+          car.speed = Math.max(car.speed, 5.2);
+          car.braking = false;
+          break;
+        }
+      }
+    }
+  }
+
+  // Sidewalk pedestrians relative to progress
+  const dp = progress - lastPedProgress;
+  lastPedProgress = progress;
+  for (const p of pedWalkers) {
+    p.rel -= dp;
+    p.rel += p.walkSpeed * dt;
+    if (p.rel < 2.5) { p.rel += 122; p.x = p.side * (6.85 + Math.random() * 0.75); }
+    else if (p.rel > 127) { p.rel -= 122; }
+  }
 }
 
 /* ---------- Pseudo-3D evening city rendered on canvas ---------- */
@@ -968,6 +1643,7 @@ function drawLaneMarks() {
   for (let wz = startZ; wz < progress + 150; wz += period) {
     const z1 = wz - progress, z2 = z1 + dash;
     if (z2 <= 0.7 || z1 > 150) continue;
+    if (routeEvents.some(ev => wz + dash * 0.5 > ev.d - 10.5 && wz + dash * 0.5 < ev.d + 8.5)) continue;
     const nz = Math.max(z1, 0.7);
     const a = proj(-0.085, 0.012, nz), b = proj(0.085, 0.012, nz), c = proj(0.085, 0.012, z2), d = proj(-0.085, 0.012, z2);
     ctx.globalAlpha = clamp(1 - z1 / 170, 0.14, 0.82);
@@ -1020,6 +1696,47 @@ function drawGround() {
   groundQuad(ROAD_HALF - 0.95, ROAD_HALF - 0.06, 0.012, 0.6, 120, 'rgba(205,214,219,.15)');
   drawLaneMarks();
   drawLampReflections();
+  drawIntersectionsGround();
+}
+
+function drawZebra(z0) {
+  if (z0 + 2.0 < 0.7 || z0 > 115) return;
+  const zA = Math.max(0.7, z0);
+  for (let x = -ROAD_HALF + 0.55; x < ROAD_HALF - 0.4; x += 1.08) {
+    groundQuad(x, x + 0.54, 0.016, zA, z0 + 2.0, 'rgba(216,221,213,.72)');
+  }
+}
+
+function drawIntersectionsGround() {
+  if (!routeEvents.length) return;
+  for (const ev of routeEvents) {
+    const evZ = ev.d - progress;
+    if (evZ < -15 || evZ > 160) continue;
+    const zA = Math.max(0.62, evZ - 5.2), zB = evZ + 5.2;
+    if (zB > zA) {
+      // Cross street opening left and right of the main road
+      groundQuad(-10.4, -ROAD_HALF + 0.03, 0.02, zA, zB, '#39424c');
+      groundQuad(ROAD_HALF - 0.03, 10.4, 0.02, zA, zB, '#39424c');
+      groundQuad(-10.4, -ROAD_HALF - 0.45, 0.021, evZ - 5.55, evZ - 5.2, 'rgba(192,201,205,.34)');
+      groundQuad(ROAD_HALF + 0.45, 10.4, 0.021, evZ - 5.55, evZ - 5.2, 'rgba(192,201,205,.34)');
+      groundQuad(-10.4, -ROAD_HALF - 0.45, 0.021, evZ + 5.2, evZ + 5.55, 'rgba(192,201,205,.28)');
+      groundQuad(ROAD_HALF + 0.45, 10.4, 0.021, evZ + 5.2, evZ + 5.55, 'rgba(192,201,205,.28)');
+      // Dashed centre line of the cross street
+      for (let x = -9.8; x < 9.6; x += 2.7) {
+        if (x > -ROAD_HALF - 0.6 && x < ROAD_HALF + 0.2) continue;
+        groundQuad(x, x + 1.25, 0.022, evZ - 0.14, evZ + 0.14, 'rgba(214,205,178,.38)');
+      }
+    }
+    // Stop lines before the near crosswalk
+    const lineZ = evZ - 10.35;
+    if (lineZ > 0.4 && lineZ < 150) {
+      groundQuad(-ROAD_HALF + 0.18, -0.22, 0.017, lineZ, lineZ + 0.42, 'rgba(224,228,218,.68)');
+      groundQuad(0.22, ROAD_HALF - 0.18, 0.017, lineZ, lineZ + 0.42, 'rgba(224,228,218,.52)');
+    }
+    // Zebra crossings on both sides of the junction
+    drawZebra(evZ - 8.8);
+    drawZebra(evZ + 6.8);
+  }
 }
 
 function wallPath(x, y1, y2, zA, zB) {
@@ -1237,24 +1954,283 @@ function drawStopScene(t) {
   }
 }
 
+function drawCar(car) {
+  const zr = car.s - progress;
+  if (zr < 1.6 || zr > 145) return;
+  const k = CAR_KINDS[car.kind];
+  const s = F / zr;
+  const b = proj(car.laneX, 0, zr);
+  const w = Math.min(W * 1.9, k.w * s), h = Math.min(H * 2.4, k.h * s);
+  if (w < 2) return;
+  const bottom = b.y, cx0 = b.x;
+
+  // Headlight pool on the asphalt (drawn behind the car)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter';
+  const poolZ = car.dir < 0 ? Math.max(1.15, zr - 3.0) : zr + 4.2;
+  if (poolZ > 1.2 && poolZ < 130) {
+    const gp = proj(car.laneX, 0.02, poolZ);
+    softEllipse(gp.x, gp.y, clamp(w * (car.dir < 0 ? 1.05 : 0.85), 10, W * 0.25), clamp(w * 0.30, 3, 42), 255, 229, 172, car.dir < 0 ? 0.16 : 0.10);
+  }
+  ctx.restore();
+
+  ctx.save();
+  ctx.translate(cx0, bottom);
+  ctx.fillStyle = 'rgba(4,8,11,.45)';
+  ctx.beginPath(); ctx.ellipse(0, 0, w * 0.56, Math.max(2, h * 0.08), 0, 0, Math.PI * 2); ctx.fill();
+
+  const wheelW = Math.max(2, w * 0.15), wheelH = Math.max(2, h * 0.17);
+  ctx.fillStyle = '#12181b';
+  mapRoundRect(ctx, -w * 0.47, -wheelH * 1.15, wheelW, wheelH, Math.min(3, wheelW * 0.3)); ctx.fill();
+  mapRoundRect(ctx, w * 0.47 - wheelW, -wheelH * 1.15, wheelW, wheelH, Math.min(3, wheelW * 0.3)); ctx.fill();
+
+  const side = car.dir < 0; // oncoming traffic shows its front
+  const bodyGrad = ctx.createLinearGradient(0, -h, 0, -wheelH * 0.4);
+  bodyGrad.addColorStop(0, shade(car.color, 1.22));
+  bodyGrad.addColorStop(0.55, car.color);
+  bodyGrad.addColorStop(1, shade(car.color, 0.62));
+  ctx.fillStyle = bodyGrad;
+  let lightY = -h * 0.35, lightX = w * 0.32, lightW = Math.max(1.6, w * 0.16), lightH = Math.max(1.1, h * 0.075);
+
+  if (car.kind === 'bus') {
+    mapRoundRect(ctx, -w * 0.5, -h * 0.97, w, h * 0.92, Math.min(8, w * 0.08)); ctx.fill();
+    ctx.fillStyle = 'rgba(202,212,218,.48)';
+    mapRoundRect(ctx, -w * 0.44, -h * 0.985, w * 0.88, Math.max(1, h * 0.035), 2); ctx.fill();
+    ctx.fillStyle = side ? '#253845' : '#22323e';
+    mapRoundRect(ctx, -w * 0.40, -h * 0.88, w * 0.80, h * 0.27, Math.min(4, w * 0.035)); ctx.fill();
+    if (side) {
+      ctx.fillStyle = shade(car.color, 0.55);
+      ctx.fillRect(-Math.max(1, w * 0.012), -h * 0.88, Math.max(1.5, w * 0.024), h * 0.27);
+    }
+    ctx.fillStyle = 'rgba(245,190,95,.85)';
+    const signW = w * 0.25, signH = Math.max(1.5, h * 0.055);
+    ctx.fillRect(-signW * 0.5, -h * 0.955, signW, signH);
+    ctx.fillStyle = 'rgba(232,196,134,.35)';
+    ctx.fillRect(-w * 0.5, -h * 0.55, w, Math.max(1, h * 0.028));
+    ctx.fillStyle = shade(car.color, 0.5);
+    mapRoundRect(ctx, -w * 0.48, -h * 0.16, w * 0.96, h * 0.08, 2); ctx.fill();
+    lightY = -h * 0.23; lightX = w * 0.35; lightW = Math.max(1.8, w * 0.13); lightH = Math.max(1.3, h * 0.05);
+  } else if (car.kind === 'van') {
+    mapRoundRect(ctx, -w * 0.48, -h * 0.95, w * 0.96, h * 0.88, Math.min(6, w * 0.08)); ctx.fill();
+    ctx.fillStyle = 'rgba(202,212,218,.45)';
+    mapRoundRect(ctx, -w * 0.42, -h * 0.965, w * 0.84, Math.max(1, h * 0.032), 2); ctx.fill();
+    ctx.fillStyle = side ? '#263a47' : '#22323e';
+    const glassW = w * 0.68, glassH = h * 0.24;
+    if (side) mapRoundRect(ctx, -glassW * 0.5, -h * 0.86, glassW, glassH, Math.min(4, w * 0.045));
+    else mapRoundRect(ctx, -glassW * 0.42, -h * 0.87, glassW * 0.84, glassH, Math.min(4, w * 0.045));
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(15,22,26,.42)'; ctx.lineWidth = Math.max(1, w * 0.012);
+    ctx.beginPath(); ctx.moveTo(0, -h * 0.58); ctx.lineTo(0, -h * 0.10); ctx.stroke();
+    ctx.fillStyle = 'rgba(214,198,170,.28)';
+    ctx.fillRect(-w * 0.48, -h * 0.34, w * 0.96, Math.max(1, h * 0.035));
+    ctx.fillStyle = shade(car.color, 0.5);
+    mapRoundRect(ctx, -w * 0.46, -h * 0.14, w * 0.92, h * 0.07, 2); ctx.fill();
+    lightY = -h * 0.30; lightX = w * 0.35; lightW = Math.max(1.7, w * 0.14); lightH = Math.max(1.2, h * 0.07);
+  } else {
+    mapRoundRect(ctx, -w * 0.50, -h * 0.64, w, h * 0.56, Math.min(7, w * 0.10)); ctx.fill();
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(-w * 0.34, -h * 0.60);
+    ctx.lineTo(-w * 0.25, -h * 0.94);
+    ctx.quadraticCurveTo(0, -h * 1.01, w * 0.25, -h * 0.94);
+    ctx.lineTo(w * 0.34, -h * 0.60);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(204,214,220,.52)';
+    mapRoundRect(ctx, -w * 0.22, -h * 0.985, w * 0.44, Math.max(1, h * 0.03), 2); ctx.fill();
+    ctx.fillStyle = side ? '#2a3e4b' : '#22323e';
+    ctx.beginPath();
+    if (side) {
+      ctx.moveTo(-w * 0.27, -h * 0.62); ctx.lineTo(-w * 0.21, -h * 0.86);
+      ctx.quadraticCurveTo(0, -h * 0.90, w * 0.21, -h * 0.86); ctx.lineTo(w * 0.27, -h * 0.62);
+    } else {
+      ctx.moveTo(-w * 0.29, -h * 0.64); ctx.lineTo(-w * 0.20, -h * 0.88);
+      ctx.quadraticCurveTo(0, -h * 0.915, w * 0.20, -h * 0.88); ctx.lineTo(w * 0.29, -h * 0.64);
+    }
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = 'rgba(190,210,216,.12)';
+    ctx.beginPath(); ctx.moveTo(-w * 0.20, -h * 0.64); ctx.lineTo(-w * 0.14, -h * 0.86); ctx.lineTo(-w * 0.05, -h * 0.86); ctx.lineTo(-w * 0.10, -h * 0.64); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = shade(car.color, 0.5);
+    mapRoundRect(ctx, -w * 0.48, -h * 0.19, w * 0.96, h * 0.09, 2); ctx.fill();
+    lightY = -h * 0.40; lightX = w * 0.34; lightW = Math.max(1.6, w * 0.16); lightH = Math.max(1.1, h * 0.085);
+  }
+  const plateW = w * 0.20, plateH = Math.max(1.1, h * 0.045);
+  ctx.fillStyle = 'rgba(228,232,226,.78)';
+  ctx.fillRect(-plateW * 0.5, -h * 0.14 - plateH * 0.5, plateW, plateH);
+
+  if (side) {
+    ctx.fillStyle = '#ffe9b8';
+    for (const sgn of [-1, 1]) {
+      mapRoundRect(ctx, sgn * lightX - lightW * 0.5, lightY - lightH * 0.5, lightW, lightH, lightH * 0.32); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(12,20,24,.72)';
+    ctx.fillRect(-w * 0.16, lightY - lightH * 0.32, w * 0.32, lightH * 0.64);
+  } else {
+    ctx.fillStyle = car.braking ? '#ff5a42' : '#b53730';
+    for (const sgn of [-1, 1]) {
+      mapRoundRect(ctx, sgn * lightX - lightW * 0.5, lightY - lightH * 0.5, lightW, lightH, lightH * 0.32); ctx.fill();
+    }
+    ctx.fillStyle = 'rgba(255,236,190,.55)';
+    const edgeW = Math.max(1, w * 0.025);
+    ctx.fillRect(-w * 0.475, lightY - lightH * 0.2, edgeW, lightH * 0.5);
+    ctx.fillRect(w * 0.475 - edgeW, lightY - lightH * 0.2, edgeW, lightH * 0.5);
+  }
+  ctx.restore();
+
+  const lightScreenY = bottom + lightY;
+  if (side) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const sgn of [-1, 1]) {
+      const lx = cx0 + sgn * lightX;
+      softEllipse(lx, lightScreenY, clamp(w * 0.55, 5, 130), clamp(w * 0.36, 4, 84), 255, 226, 166, zr < 90 ? 0.55 : 0.25);
+      ctx.fillStyle = '#fff1ce';
+      ctx.beginPath(); ctx.arc(lx, lightScreenY, Math.max(1.3, lightW * 0.34), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  } else if (car.braking) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const sgn of [-1, 1]) {
+      const lx = cx0 + sgn * lightX;
+      softEllipse(lx, lightScreenY, clamp(w * 0.48, 5, 105), clamp(w * 0.30, 4, 66), 255, 70, 48, zr < 85 ? 0.72 : 0.32);
+      ctx.fillStyle = '#ffb09d';
+      ctx.beginPath(); ctx.arc(lx, lightScreenY, Math.max(1.3, lightW * 0.33), 0, Math.PI * 2); ctx.fill();
+    }
+    ctx.restore();
+  } else {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    for (const sgn of [-1, 1]) {
+      const lx = cx0 + sgn * lightX;
+      softEllipse(lx, lightScreenY, clamp(w * 0.20, 3, 26), clamp(w * 0.14, 2, 18), 210, 54, 40, zr < 70 ? 0.32 : 0.15);
+    }
+    ctx.restore();
+  }
+}
+
+function drawTrafficLight(ev, t) {
+  const zr = ev.d - progress - 10.5;
+  if (zr < 1.6 || zr > 112) return;
+  const st = signalPhase(t, ev.phase);
+  for (const side of [-1, 1]) {
+    const x = side * (ROAD_HALF + 0.82);
+    const base = proj(x, 0, zr), s = F / zr;
+    const top = proj(x, 3.55, zr);
+    const pw = clamp(0.09 * s, 1, 5);
+    ctx.strokeStyle = '#1b252a'; ctx.lineWidth = pw; ctx.lineCap = 'round';
+    ctx.beginPath(); ctx.moveTo(base.x, base.y); ctx.lineTo(top.x, top.y); ctx.stroke();
+    const boxW = clamp(0.44 * s, 3.4, 24), boxH = clamp(1.15 * s, 8.5, 66);
+    ctx.fillStyle = '#161f24';
+    mapRoundRect(ctx, top.x - boxW * 0.5, top.y - boxH * 0.15, boxW, boxH, boxW * 0.22); ctx.fill();
+    ctx.strokeStyle = 'rgba(200,215,210,.22)'; ctx.lineWidth = Math.max(1, boxW * 0.06); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const on = (i === 0 && st === 2) || (i === 1 && st === 1) || (i === 2 && st === 0);
+      const col = i === 0 ? '#ff5848' : i === 1 ? '#ffc257' : '#6fdcac';
+      const ly = top.y - boxH * 0.15 + boxH * (0.21 + i * 0.29);
+      const lr = Math.max(1.1, boxW * 0.23);
+      ctx.beginPath(); ctx.arc(top.x, ly, lr, 0, Math.PI * 2);
+      ctx.fillStyle = on ? col : 'rgba(58,72,75,.58)'; ctx.fill();
+      if (on && zr < 98) {
+        ctx.save(); ctx.globalCompositeOperation = 'lighter';
+        softEllipse(top.x, ly, lr * 4.4, lr * 4.4, i === 0 ? 255 : i === 1 ? 255 : 104, i === 0 ? 88 : i === 1 ? 194 : 218, i === 0 ? 72 : i === 1 ? 84 : 170, clamp(0.46 * (1 - zr / 130), 0.10, 0.46));
+        ctx.restore();
+      }
+    }
+  }
+}
+
+function drawWalker(wx, zrel, t, opt) {
+  if (zrel < 1.5 || zrel > 95) return;
+  const s = F / zrel;
+  const p = proj(wx, 0, zrel);
+  const hpx = 1.68 * s * (opt.scale || 1);
+  if (hpx < 3) return;
+  if (hpx < 8) { ctx.fillStyle = opt.coat || '#6a4b54'; ctx.fillRect(p.x - 1, p.y - hpx, 2.1, hpx); return; }
+  const stride = opt.moving ? Math.sin(opt.ph || 0) : Math.sin((opt.ph || 0) * 0.3) * 0.15;
+  const bob = opt.moving ? Math.abs(Math.cos(opt.ph || 0)) * hpx * 0.012 : 0;
+  const c = p.x, base = p.y, top = base - hpx + bob;
+  ctx.fillStyle = 'rgba(6,10,14,.35)';
+  ctx.beginPath(); ctx.ellipse(c, base + 1, hpx * 0.22, hpx * 0.05, 0, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = '#232e36'; ctx.lineWidth = Math.max(1.4, hpx * 0.075); ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(c - hpx * 0.055, base - hpx * 0.28); ctx.lineTo(c - hpx * 0.075 + stride * hpx * 0.11, base - hpx * 0.015);
+  ctx.moveTo(c + hpx * 0.055, base - hpx * 0.28); ctx.lineTo(c + hpx * 0.075 - stride * hpx * 0.11, base - hpx * 0.015);
+  ctx.stroke();
+  ctx.fillStyle = opt.coat || '#6a4b54';
+  ctx.beginPath();
+  ctx.moveTo(c - hpx * 0.15, top + hpx * 0.25);
+  ctx.quadraticCurveTo(c - hpx * 0.20, top + hpx * 0.40, c - hpx * 0.17, top + hpx * 0.74);
+  ctx.lineTo(c + hpx * 0.17, top + hpx * 0.74);
+  ctx.quadraticCurveTo(c + hpx * 0.20, top + hpx * 0.40, c + hpx * 0.15, top + hpx * 0.25);
+  ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#d8ad68'; ctx.fillRect(c - hpx * 0.12, top + hpx * 0.215, hpx * 0.24, hpx * 0.055);
+  ctx.fillStyle = '#d2a07f'; ctx.beginPath(); ctx.arc(c, top + hpx * 0.14, hpx * 0.072, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = opt.hat || '#3b4b59';
+  ctx.beginPath(); ctx.ellipse(c, top + hpx * 0.10, hpx * 0.088, hpx * 0.060, 0, Math.PI, Math.PI * 2); ctx.fill();
+  ctx.fillRect(c - hpx * 0.095, top + hpx * 0.088, hpx * 0.19, hpx * 0.026);
+  ctx.strokeStyle = opt.coat || '#6a4b54'; ctx.lineWidth = Math.max(1.2, hpx * 0.052);
+  ctx.beginPath();
+  ctx.moveTo(c - hpx * 0.14, top + hpx * 0.32); ctx.lineTo(c - hpx * 0.19 - stride * hpx * 0.05, top + hpx * 0.58);
+  ctx.moveTo(c + hpx * 0.14, top + hpx * 0.32); ctx.lineTo(c + hpx * 0.19 + stride * hpx * 0.05, top + hpx * 0.58);
+  ctx.stroke();
+  if (opt.bag) { ctx.fillStyle = '#3f4d55'; ctx.fillRect(c + hpx * 0.16, top + hpx * 0.56, hpx * 0.13, hpx * 0.16); }
+  if (zrel < 55) {
+    ctx.save(); ctx.globalCompositeOperation = 'lighter';
+    softEllipse(c, base - hpx * 0.5, hpx * 0.75, hpx * 0.85, 255, 196, 110, 0.07);
+    ctx.restore();
+  }
+}
+
 function drawWorldObjects(t) {
   const items = [];
+  const nearEvent = z => routeEvents.some(ev => z > ev.d - 9.4 && z < ev.d + 9.4);
   for (const h of houses) {
-    if (h.z1 - progress > 1.7 && h.z0 - progress < 150) items.push({ z: h.z1, type: 'house', o: h });
+    if (h.z1 - progress > 1.7 && h.z0 - progress < 150) {
+      if (!routeEvents.some(ev => ev.d > h.z0 - 8.6 && ev.d < h.z1 + 8.6)) items.push({ z: h.z1, type: 'house', o: h });
+    }
   }
   for (const l of lamps) {
     const zr = l.z - progress;
-    if (zr > 1.3 && zr < 150) items.push({ z: l.z, type: 'lamp', o: l });
+    if (zr > 1.3 && zr < 150 && !nearEvent(l.z)) items.push({ z: l.z, type: 'lamp', o: l });
   }
   for (const tr of trees) {
     const zr = tr.z - progress;
-    if (zr > 2 && zr < 95) items.push({ z: tr.z, type: 'tree', o: tr });
+    if (zr > 2 && zr < 95 && !nearEvent(tr.z)) items.push({ z: tr.z, type: 'tree', o: tr });
+  }
+  for (const ev of routeEvents) {
+    const zr = ev.d - progress - 10.5;
+    if (zr > 1.6 && zr < 112) items.push({ z: ev.d - 10.5, type: 'light', o: ev });
+  }
+  for (const car of traffic) {
+    const zr = car.s - progress;
+    if (zr > 1.6 && zr < 145) items.push({ z: car.s, type: 'car', o: car });
+  }
+  for (const p of pedWalkers) {
+    if (p.rel > 1.6 && p.rel < 95) items.push({ z: progress + p.rel, type: 'ped', o: { x: p.x, rel: p.rel, coat: p.coat, hat: p.hat, ph: t * 5.2 + p.ph, moving: true, bag: p.bag, scale: p.scale } });
+  }
+  // Pedestrians crossing at zebra crossings on their green phase (cars have red)
+  if (routeEvents.length) {
+    for (const ev of routeEvents) {
+      const zebZ = ev.d - progress - 7.75;
+      if (zebZ < 1.8 || zebZ > 93) continue;
+      const st = signalPhase(t, ev.phase);
+      const cyc = ((t + ev.phase) % SIGNAL_PERIOD + SIGNAL_PERIOD) % SIGNAL_PERIOD;
+      const off = t * 6.2;
+      if (st === 2) {
+        const fracA = clamp((cyc - 12) / 9.4, 0, 1);
+        const fracB = clamp((cyc - 12.5) / 9.4, 0, 1);
+        items.push({ z: progress + zebZ + 0.9, type: 'ped', o: { x: -6.5 + 13 * fracA, rel: zebZ + 0.9, coat: '#596a77', hat: '#d7b06a', ph: off, moving: true, bag: true, scale: 0.98 } });
+        items.push({ z: progress + zebZ + 1.25, type: 'ped', o: { x: 6.55 - 13 * fracB, rel: zebZ + 1.25, coat: '#7a5a48', hat: '#3b4b59', ph: off + 1.5, moving: true, bag: false, scale: 0.94 } });
+      } else if (st === 0) {
+        items.push({ z: progress + zebZ + 0.5, type: 'ped', o: { x: -6.95, rel: zebZ + 0.5, coat: '#596a77', hat: '#d7b06a', ph: t * 1.4, moving: false, bag: true, scale: 0.98 } });
+        items.push({ z: progress + zebZ + 0.8, type: 'ped', o: { x: 6.95, rel: zebZ + 0.8, coat: '#7a5a48', hat: '#3b4b59', ph: t * 1.2 + 1.1, moving: false, bag: false, scale: 0.94 } });
+      }
+    }
   }
   items.sort((a, b) => b.z - a.z);
   for (const it of items) {
     if (it.type === 'house') drawHouse(it.o);
     else if (it.type === 'lamp') drawLamp(it.o);
-    else drawTree(it.o);
+    else if (it.type === 'tree') drawTree(it.o);
+    else if (it.type === 'light') drawTrafficLight(it.o, t);
+    else if (it.type === 'car') drawCar(it.o);
+    else drawWalker(it.o.x, it.o.rel, t, it.o);
   }
   drawStopScene(t);
 }
@@ -1490,9 +2466,10 @@ function bindControls() {
 
   const driveKeys = ['KeyW', 'KeyA', 'KeyS', 'KeyD', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'];
   document.addEventListener('keydown', e => {
+    if (e.code === 'Escape' && mapExpanded) { e.preventDefault(); setMapExpanded(false); return; }
     if (driveKeys.includes(e.code)) {
       e.preventDefault();
-      if (!running || e.repeat) return;
+      if (!running || e.repeat || mapExpanded) return;
       if (e.code === 'KeyW' || e.code === 'ArrowUp') setGas(true);
       else if (e.code === 'KeyS' || e.code === 'ArrowDown') setBrake(true);
       else if (e.code === 'KeyA' || e.code === 'ArrowLeft') keyLeft = true;
@@ -1528,11 +2505,41 @@ $('#answers').addEventListener('click', e => {
 hud.radio.addEventListener('click', () => setRadio(!radioOn));
 hud.lightBtn.addEventListener('click', () => { lightsOn = !lightsOn; syncAux(); toast(lightsOn ? 'Фары включены' : 'Фары выключены'); });
 hud.heatBtn.addEventListener('click', () => { heatOn = !heatOn; syncAux(); toast(heatOn ? 'Обогрев включён' : 'Обогрев выключен'); });
-hud.mapToggle.addEventListener('click', () => {
-  const collapsed = hud.mapPanel.classList.toggle('collapsed');
+function syncMiniMapState() {
+  const collapsed = hud.mapPanel.classList.contains('collapsed');
   hud.mapToggle.setAttribute('aria-expanded', String(!collapsed));
   hud.mapToggle.textContent = collapsed ? 'Карта' : 'Свернуть';
+  $('#game').classList.toggle('map-panel-open', !collapsed);
   measureHud();
+}
+hud.mapToggle.addEventListener('click', () => {
+  hud.mapPanel.classList.toggle('collapsed');
+  syncMiniMapState();
+});
+hud.mapExpand.addEventListener('click', () => setMapExpanded(true));
+hud.mapClose.addEventListener('click', () => setMapExpanded(false));
+hud.mapFull.addEventListener('click', e => { if (e.target === hud.mapFull) setMapExpanded(false); });
+hud.cityMap.addEventListener('pointermove', e => {
+  mapHoverMini = hitStopOnMap(hud.cityMap, e, false);
+  hud.cityMap.title = mapHoverMini
+    ? 'Остановка «' + mapHoverMini + '» · ' + stopAddress(mapHoverMini) + ' — нажмите, чтобы открыть карту'
+    : 'Нажмите, чтобы развернуть карту';
+});
+hud.cityMap.addEventListener('pointerleave', () => { mapHoverMini = null; });
+hud.cityMap.addEventListener('click', e => {
+  const s = hitStopOnMap(hud.cityMap, e, false);
+  if (s) mapSelectedStop = s;
+  setMapExpanded(true);
+  updateMapInfo();
+});
+hud.mapBig.addEventListener('pointermove', e => {
+  mapHoverFull = hitStopOnMap(hud.mapBig, e, true);
+  hud.mapBig.style.cursor = mapHoverFull ? 'pointer' : 'crosshair';
+});
+hud.mapBig.addEventListener('pointerleave', () => { mapHoverFull = null; });
+hud.mapBig.addEventListener('click', e => {
+  mapSelectedStop = hitStopOnMap(hud.mapBig, e, true);
+  updateMapInfo();
 });
 
 function startGame() {
@@ -1551,6 +2558,12 @@ function loop(now) {
   const dt = Math.min(0.05, (now - lastFrame) / 1000 || 0);
   lastFrame = now;
   const t = now / 1000;
+  if (mapExpanded) {
+    // Fullscreen map pauses the drive; the blurred street scene stays frozen behind it
+    updateAudio();
+    drawCityMap(hud.mapBig, true, t, DPR);
+    return;
+  }
   if (running) {
     crashCooldown = Math.max(0, crashCooldown - dt);
     shake = Math.max(0, shake - dt * 30);
@@ -1558,20 +2571,22 @@ function loop(now) {
     minuteAcc += dt;
     if (minuteAcc >= 8) { minuteAcc -= 8; minutes = (minutes + 1) % 1440; }
   }
+  updateTraffic(dt, t);
   updateAudio();
   drawScene(t);
   updateHUD();
+  drawCityMap(hud.cityMap, false, t, DPR);
 }
 
-window.addEventListener('resize', resize);
-if (window.innerWidth <= 700) {
+window.addEventListener('resize', () => { resize(); if (mapExpanded) updateMapInfo(); });
+if (window.innerWidth <= 700 || window.innerHeight <= 540) {
   hud.mapPanel.classList.add('collapsed');
-  hud.mapToggle.setAttribute('aria-expanded', 'false');
-  hud.mapToggle.textContent = 'Карта';
 }
 resize();
+setRoute(playerStop, currentRide().from, 'pickup');
 bindControls();
-updateMap(); updateStopLabelContent(); syncAux(); updateHUD();
+syncMiniMapState();
+updateMap(); updateStopLabelContent(); syncAux(); updateHUD(); updateMapInfo();
 lastFrame = performance.now();
 requestAnimationFrame(loop);
 })();
