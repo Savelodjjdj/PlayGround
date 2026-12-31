@@ -105,6 +105,10 @@ button{font:inherit;color:inherit}
 .aux{display:flex;flex-direction:column;gap:5px}
 .aux button{border:1px solid #4d5d59;background:#1a2423;color:#8fa39f;border-radius:7px;padding:4px 3px;font-size:9px;font-weight:700;cursor:pointer;line-height:1.1;display:flex;align-items:center;justify-content:center;gap:3px;pointer-events:auto;touch-action:manipulation}
 .aux button.active{color:#ffdf9f;border-color:#806840;background:#2a2a21;box-shadow:0 0 8px rgba(239,182,93,.16)}
+.turn-ind{position:absolute;top:4px;z-index:4;font-size:15px;line-height:1;color:#5b4d37;opacity:.42;pointer-events:none;text-shadow:none;transition:opacity .1s linear,color .1s linear}
+.turn-ind.left{left:13px}.turn-ind.right{right:13px}
+.turn-ind.on{color:#ffd36e;opacity:1;text-shadow:0 0 10px rgba(255,198,86,.9)}
+.control.turning{border-color:#ffd48a;box-shadow:0 6px 16px rgba(0,0,0,.3),0 0 14px rgba(239,182,93,.35)}
 .wheel{position:absolute;z-index:2;left:50%;bottom:-112px;width:222px;height:222px;margin-left:-111px;border:15px solid #151b1c;border-radius:50%;box-shadow:inset 0 0 0 2px #303a39,0 6px 14px rgba(0,0,0,.5);transform-origin:center;will-change:transform}
 .wheel:before,.wheel:after{content:"";position:absolute;left:50%;top:50%;background:#151b1c;border-radius:5px;transform:translate(-50%,-50%)}
 .wheel:before{width:9px;height:64%}
@@ -230,6 +234,7 @@ button{font:inherit;color:inherit}
   .dash{height:70%;border-radius:46% 46% 0 0/22px 22px 0 0}
   .wheel{display:none}
   .cluster{width:min(258px,66vw);height:82px;bottom:100px;grid-template-columns:64px 1fr;padding:6px 8px;gap:6px;border-radius:20px 20px 10px 10px}
+  .turn-ind{top:3px;font-size:13px}.turn-ind.left{left:9px}.turn-ind.right{right:9px}
   .speedo{width:62px;height:62px}.speedo-val b{font-size:18px}.speedo-val span{font-size:7px}
   .comp-display{height:62px;padding:4px 7px}.gear{font-size:15px}.comp-top{font-size:7px}.comp-row{font-size:8px}
   .aux{display:none}
@@ -402,6 +407,8 @@ button{font:inherit;color:inherit}
   <div id="cockpit">
     <div class="dash"></div>
     <div class="cluster" aria-label="Приборная панель">
+      <span class="turn-ind left" id="blinkLeft" aria-hidden="true">◀</span>
+      <span class="turn-ind right" id="blinkRight" aria-hidden="true">▶</span>
       <div class="speedo">
         <svg viewBox="0 0 100 100" aria-hidden="true"><circle class="track" cx="50" cy="50" r="40"/><circle class="fill" id="speedoArc" cx="50" cy="50" r="40"/></svg>
         <div class="speedo-val"><b id="dashSpeed">0</b><span>км/ч</span></div>
@@ -514,6 +521,77 @@ function findPath(fromStop, toStop) {
   return { from: fromStop, to: toStop, nodes, pts, length: dist[goal] || 0, lastHeading };
 }
 
+function findNodePath(start, goal, avoidFirst) {
+  const N = COLS * ROWS;
+  const dist = new Array(N).fill(Infinity), prev = new Array(N).fill(-1), used = new Array(N).fill(false);
+  dist[start] = 0;
+  for (let k = 0; k < N; k++) {
+    let u = -1, best = Infinity;
+    for (let i = 0; i < N; i++) if (!used[i] && dist[i] < best) { best = dist[i]; u = i; }
+    if (u < 0) break;
+    used[u] = true;
+    if (u === goal) break;
+    const c = nodeCol(u), r = nodeRow(u);
+    const nb = [];
+    if (c > 0) nb.push(nodeId(c - 1, r));
+    if (c < COLS - 1) nb.push(nodeId(c + 1, r));
+    if (r > 0) nb.push(nodeId(c, r - 1));
+    if (r < ROWS - 1) nb.push(nodeId(c, r + 1));
+    for (const v of nb) {
+      if (u === start && v === avoidFirst) continue;
+      const w = nodeCol(v) !== c ? XSTEP : YSTEP;
+      if (dist[u] + w < dist[v]) { dist[v] = dist[u] + w; prev[v] = u; }
+    }
+  }
+  const nodes = [];
+  if (!isFinite(dist[goal])) return nodes;
+  for (let cur = goal; cur !== -1; cur = prev[cur]) {
+    nodes.unshift(cur);
+    if (cur === start) break;
+  }
+  return nodes[0] === start ? nodes : [];
+}
+
+function routeFromNodes(fromLabel, toLabel, nodes) {
+  const pts = nodes.map(nodeWorld);
+  let lastHeading = 0;
+  for (let i = 1; i < pts.length; i++) lastHeading = Math.atan2(pts[i].y - pts[i - 1].y, pts[i].x - pts[i - 1].x);
+  let length = 0;
+  for (let i = 1; i < pts.length; i++) length += Math.hypot(pts[i].x - pts[i - 1].x, pts[i].y - pts[i - 1].y);
+  return { from: fromLabel, to: toLabel, nodes, pts, length, lastHeading };
+}
+
+function gridStep(dc, dr, turnSign) {
+  // turnSign: -1 left, 0 straight, +1 right (screen/grid coords: x right, y down)
+  if (turnSign === 0) return { dc, dr };
+  if (turnSign > 0) return { dc: -dr, dr: dc };
+  return { dc: dr, dr: -dc };
+}
+
+function neighborAfter(junction, prevNode, turnSign) {
+  const jc = nodeCol(junction), jr = nodeRow(junction);
+  const pc = nodeCol(prevNode), pr = nodeRow(prevNode);
+  const step = gridStep(jc - pc, jr - pr, turnSign);
+  const nc = jc + step.dc, nr = jr + step.dr;
+  if (nc < 0 || nc >= COLS || nr < 0 || nr >= ROWS) return -1;
+  return nodeId(nc, nr);
+}
+
+function routeViaJunction(junction, firstNeighbor, goalStop, fromLabel, toLabel) {
+  const goal = nodeId(STOP_NODE[goalStop].c, STOP_NODE[goalStop].r);
+  let tail;
+  if (firstNeighbor === goal) tail = [goal];
+  else {
+    tail = findNodePath(firstNeighbor, goal, junction);
+    if (!tail.length) {
+      const fallback = findNodePath(firstNeighbor, goal, -1);
+      tail = fallback.length ? fallback : [firstNeighbor];
+    }
+  }
+  const nodes = [junction, ...tail];
+  return routeFromNodes(fromLabel, toLabel, nodes);
+}
+
 let ride = 0, phase = 'pickup', progress = 0, running = false;
 let route = null, routeEvents = [], playerStop = START_STOP;
 let navArrowAngle = 0, lastShownArrow = null;
@@ -521,6 +599,9 @@ let traffic = [], pedWalkers = [], trafficSeed = 7781, worldTime = 0;
 let mapExpanded = false, mapHoverMini = null, mapHoverFull = null, mapSelectedStop = null;
 let money = 1240, rep = 78, fuel = 72;
 let speed = 0, steer = 0, carX = 2.0, lateralVel = 0, gasAmt = 0, brakeAmt = 0;
+const TURN_MAX_SPEED = 45, TURN_MIN_SPEED = 2.0, MIN_TURN_R = 1.8;
+let yaw = 0, camYaw = 0, camShift = 0, activeTurn = null;
+let turnWarnUntil = 0, turnSignalDir = 0, blinkerOn = false, blinkerAcc = 0;
 let gas = false, brake = false, keyLeft = false, keyRight = false, pointerLeft = false, pointerRight = false;
 let lightsOn = true, heatOn = false;
 let tripFine = 0, cleanTrip = true, warmChoice = false, overspeedNotice = false;
@@ -537,7 +618,7 @@ const hud = {
   navtitle: $('#navtitle'), navdist: $('#navdist'), navArrow: $('#navArrow'),
   action: $('#actionBtn'), dashSpeed: $('#dashSpeed'), speedoArc: $('#speedoArc'), gear: $('#gear'),
   clock: $('#clock'), tripMeter: $('#tripMeter'), stopLabel: $('#stopLabel'), stopName: $('#stopName'), stopSub: $('#stopSub'),
-  wheel: $('#wheel'), toast: $('#toast'), dialog: $('#dialog'), result: $('#result'), fade: $('#fade'),
+  wheel: $('#wheel'), blinkLeft: $('#blinkLeft'), blinkRight: $('#blinkRight'), toast: $('#toast'), dialog: $('#dialog'), result: $('#result'), fade: $('#fade'),
   radio: $('#radio'), lightBtn: $('#lightBtn'), heatBtn: $('#heatBtn'), mapPanel: $('#mapPanel'), mapToggle: $('#mapToggle'),
   mapExpand: $('#mapExpand'), mapClose: $('#mapClose'), cityMap: $('#cityMap'), mapBig: $('#mapBig'),
   mapFull: $('#mapFull'), mapStatus: $('#mapStatus'), mapInfo: $('#mapInfo'),
@@ -558,7 +639,7 @@ function measureHud() {
 
 const currentRide = () => rides[ride % rides.length];
 const routeLength = () => route ? route.length : 0;
-const remaining = () => Math.max(0, routeLength() - progress);
+const remaining = () => Math.max(0, routeLength() - effectiveRouteProgress());
 const targetName = () => phase === 'pickup' ? currentRide().from : currentRide().to;
 const fmt = n => Math.round(n).toLocaleString('ru-RU');
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -567,6 +648,7 @@ const distText = m => fmt(Math.ceil(m / 10) * 10) + ' м';
 
 /* ---------- Audio: engine, quiet radio, boarding chimes (Web Audio API) ---------- */
 let audioCtx = null, masterGain = null, engine = null, radioGain = null;
+let squeakGain = null, squeakFilter = null;
 let radioStep = 0, radioNextTime = 0, radioTimer = 0;
 const CHORDS = [
   [174.61, 220.00, 261.63, 329.63],
@@ -606,9 +688,35 @@ function initAudio() {
   radioGain = audioCtx.createGain(); radioGain.gain.value = radioOn ? 0.085 : 0;
   radioGain.connect(rf).connect(masterGain);
 
+  // Quiet tyre squeak layer: band-passed noise, normally silent.
+  const noiseLen = Math.max(1, Math.floor(audioCtx.sampleRate * 0.8));
+  const noiseBuf = audioCtx.createBuffer(1, noiseLen, audioCtx.sampleRate);
+  const nd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < noiseLen; i++) nd[i] = Math.random() * 2 - 1;
+  const nSrc = audioCtx.createBufferSource();
+  nSrc.buffer = noiseBuf; nSrc.loop = true;
+  squeakFilter = audioCtx.createBiquadFilter();
+  squeakFilter.type = 'bandpass'; squeakFilter.frequency.value = 1500; squeakFilter.Q.value = 2.4;
+  squeakGain = audioCtx.createGain(); squeakGain.gain.value = 0;
+  nSrc.connect(squeakFilter).connect(squeakGain).connect(masterGain);
+  nSrc.start();
+
   radioNextTime = audioCtx.currentTime + 0.15;
   radioTimer = setInterval(scheduleRadio, 140);
   scheduleRadio();
+}
+
+function blinkerTick(high) {
+  if (!audioCtx || !masterGain) return;
+  const t = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+  o.type = 'triangle';
+  o.frequency.setValueAtTime(high ? 1040 : 760, t);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(0.042, t + 0.006);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + 0.055);
+  o.connect(g).connect(masterGain);
+  o.start(t); o.stop(t + 0.07);
 }
 
 function scheduleRadio() {
@@ -652,6 +760,14 @@ function updateAudio() {
   engine.o2.frequency.setTargetAtTime(freq * 2, t, 0.09);
   engine.eg.gain.setTargetAtTime(0.013 + gasAmt * 0.017 + k * 0.013, t, 0.14);
   engine.ef.frequency.setTargetAtTime(180 + k * 430 + gasAmt * 150, t, 0.16);
+  if (squeakGain && squeakFilter) {
+    let skid = 0;
+    if (activeTurn && speed > 25) skid = clamp((speed - 23) / 24, 0, 1) * 0.9;
+    else if (Math.abs(yaw) > 0.30 && speed > 52) skid = clamp((speed - 48) / 30, 0, 1);
+    if (skid > 0) skid *= clamp(Math.abs(steer) * 1.4, 0.35, 1);
+    squeakGain.gain.setTargetAtTime(skid * 0.026, t, 0.07);
+    squeakFilter.frequency.setTargetAtTime(1380 + skid * 520, t, 0.1);
+  }
 }
 
 function chime(notes, step = 0.09, vol = 0.11) {
@@ -736,6 +852,10 @@ function setRoute(fromStop, toStop, kind) {
   rebuildRouteEvents();
   progress = 0;
   navArrowAngle = 0; lastShownArrow = null;
+  activeTurn = null; yaw = 0; camYaw = 0; camShift = 0;
+  turnSignalDir = 0; blinkerOn = false; blinkerAcc = 0;
+  if (hud.blinkLeft) hud.blinkLeft.classList.remove('on');
+  if (hud.blinkRight) hud.blinkRight.classList.remove('on');
   resetTraffic();
   updateMap();
 }
@@ -760,6 +880,33 @@ function routeFrame(dist) {
   }
   const last = pts[pts.length - 1];
   return { x: last.x, y: last.y, heading: route.lastHeading || 0, seg: pts.length - 2, nodeIndex: pts.length - 1, distToNext: 0 };
+}
+
+function rightOfHeading(h) { return { x: -Math.sin(h), y: Math.cos(h) }; }
+
+function routePoseAt(d, lateral, extraYaw) {
+  const pf = routeFrame(d);
+  const rn = rightOfHeading(pf.heading);
+  return {
+    x: pf.x + rn.x * lateral, y: pf.y + rn.y * lateral,
+    heading: pf.heading + (extraYaw || 0), base: pf
+  };
+}
+
+function activeTurnPose(t) {
+  const ang = t.sign * t.angle;
+  const vx = t.startX - t.centerX, vy = t.startY - t.centerY;
+  const ca = Math.cos(ang), sa = Math.sin(ang);
+  return {
+    x: t.centerX + vx * ca - vy * sa,
+    y: t.centerY + vx * sa + vy * ca,
+    heading: t.startHeading + ang
+  };
+}
+
+function playerPose() {
+  if (activeTurn) return activeTurnPose(activeTurn);
+  return routePoseAt(progress, carX, yaw);
 }
 
 function upcomingTurn() {
@@ -943,7 +1090,8 @@ function drawCityMap(cv, full, t, dpr) {
   const X = wx => T.ox + wx * T.scale, Y = wy => T.oy + wy * T.scale;
   const r = currentRide();
   const pf = routeFrame(progress);
-  const px = X(pf.x), py = Y(pf.y);
+  const pose = playerPose();
+  const px = X(pose.x), py = Y(pose.y);
   const pickupPhase = phase === 'pickup';
   const target = phase === 'pickup' ? r.from : (phase === 'trip' || phase === 'boarding' || phase === 'arrived') ? r.to : null;
   const pulsing = phase === 'pickup' || phase === 'trip';
@@ -957,7 +1105,7 @@ function drawCityMap(cv, full, t, dpr) {
     route.pts.forEach((p, i) => { const sx = X(p.x), sy = Y(p.y); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); });
     g.strokeStyle = 'rgba(176,190,188,.30)'; g.lineWidth = full ? 4 : 2.2; g.stroke();
 
-    const remPts = [{ x: pf.x, y: pf.y }];
+    const remPts = [{ x: pose.x, y: pose.y }];
     for (let i = pf.nodeIndex; i < route.pts.length; i++) remPts.push(route.pts[i]);
     if (remPts.length > 1) {
       const trace = () => { g.beginPath(); remPts.forEach((p, i) => { const sx = X(p.x), sy = Y(p.y); if (i) g.lineTo(sx, sy); else g.moveTo(sx, sy); }); };
@@ -1059,7 +1207,7 @@ function drawCityMap(cv, full, t, dpr) {
 
   // Passenger on board: blue dot beside the taxi
   if (phase === 'trip') {
-    const bx = px - Math.cos(pf.heading) * (full ? 15 : 9.5), by = py - Math.sin(pf.heading) * (full ? 15 : 9.5);
+    const bx = px - Math.cos(pose.heading) * (full ? 15 : 9.5), by = py - Math.sin(pose.heading) * (full ? 15 : 9.5);
     g.beginPath(); g.arc(bx, by, full ? 4.4 : 2.7, 0, Math.PI * 2);
     g.fillStyle = '#6f9ed0'; g.fill(); g.strokeStyle = 'rgba(8,15,19,.92)'; g.lineWidth = full ? 1.5 : 1.1; g.stroke();
   }
@@ -1070,7 +1218,7 @@ function drawCityMap(cv, full, t, dpr) {
   g.translate(px, py);
   g.beginPath(); g.arc(0, 0, 11 * as, 0, Math.PI * 2);
   g.fillStyle = 'rgba(243,195,106,.18)'; g.fill();
-  g.rotate(pf.heading || 0);
+  g.rotate(pose.heading || 0);
   g.beginPath();
   g.moveTo(9.5 * as, 0); g.lineTo(-6.5 * as, -5.6 * as); g.lineTo(-3.2 * as, 0); g.lineTo(-6.5 * as, 5.6 * as);
   g.closePath();
@@ -1113,6 +1261,8 @@ function setMapExpanded(on) {
   hud.mapExpand.setAttribute('aria-expanded', String(mapExpanded));
   if (mapExpanded) {
     hud.toast.classList.remove('show');
+    blinkerOn = false; blinkerAcc = 0;
+    hud.blinkLeft.classList.remove('on'); hud.blinkRight.classList.remove('on');
     updateMapInfo();
   }
   measureHud();
@@ -1133,6 +1283,24 @@ function updateStopLabelContent() {
   labelW = 0; labelH = 0;
 }
 
+function updateTurnSignals(dt) {
+  const canDrive = running && (phase === 'pickup' || phase === 'trip');
+  const input = ((keyRight || pointerRight ? 1 : 0) - (keyLeft || pointerLeft ? 1 : 0));
+  const dir = canDrive ? (activeTurn ? activeTurn.sign : input) : 0;
+  if (dir !== 0) {
+    if (turnSignalDir !== dir) { turnSignalDir = dir; blinkerAcc = 0; blinkerOn = false; }
+    const prevOn = blinkerOn;
+    blinkerAcc += dt;
+    const period = 0.86;
+    blinkerOn = (blinkerAcc % period) < period * 0.5;
+    if (blinkerOn !== prevOn) blinkerTick(blinkerOn);
+  } else {
+    turnSignalDir = 0; blinkerOn = false; blinkerAcc = 0;
+  }
+  hud.blinkLeft.classList.toggle('on', blinkerOn && turnSignalDir < 0);
+  hud.blinkRight.classList.toggle('on', blinkerOn && turnSignalDir > 0);
+}
+
 function updateHUD() {
   const r = currentRide();
   hud.money.textContent = fmt(money);
@@ -1145,8 +1313,9 @@ function updateHUD() {
   const mm = String(minutes % 60).padStart(2, '0');
   if (hud.clock.textContent !== hh + ':' + mm) hud.clock.textContent = hh + ':' + mm;
   hud.gear.textContent = speed < 1 ? 'N' : brakeAmt > 0.25 ? 'B' : speed > 64 ? 'D4' : speed > 42 ? 'D3' : speed > 20 ? 'D2' : 'D1';
-  hud.tripMeter.textContent = (phase === 'pickup' || phase === 'trip') ? fmt(progress) + ' м' : '—';
-  hud.wheel.style.transform = 'rotate(' + (steer * 72).toFixed(1) + 'deg)';
+  hud.tripMeter.textContent = (phase === 'pickup' || phase === 'trip') ? fmt(effectiveRouteProgress()) + ' м' : '—';
+  const wheelDeg = steer * 82 + clamp(yaw / (Math.PI / 2), -1, 1) * 32;
+  hud.wheel.style.transform = 'rotate(' + wheelDeg.toFixed(1) + 'deg)';
 
   if (phase === 'pickup' || phase === 'trip') {
     const left = remaining();
@@ -1178,7 +1347,7 @@ function updateHUD() {
       hud.navtitle.textContent = 'ЕДЬТЕ К ОСТАНОВКЕ';
       hud.navdist.textContent = targetName() + ' · ' + distText(left);
     }
-    const turn = upcomingTurn();
+    const turn = activeTurn ? activeTurn.sign * 90 : upcomingTurn();
     navArrowAngle = turn;
     if (lastShownArrow !== navArrowAngle) {
       lastShownArrow = navArrowAngle;
@@ -1217,16 +1386,146 @@ function updateHUD() {
   updateMapStatus();
 }
 
+/* ---------- Manual steering and 90-degree intersection turns ---------- */
+const TURN_LANE = 2.0;
+
+function turnRadiusFor(kmh) {
+  const k = clamp(kmh / TURN_MAX_SPEED, 0, 1);
+  return 3.0 + Math.pow(k, 1.25) * 8.5;
+}
+
+function turnEntryZone(sign, kmh) {
+  const r = turnRadiusFor(kmh);
+  return sign > 0 ? r + TURN_LANE : Math.max(2.6, r - TURN_LANE);
+}
+
+function nextAheadEvent(maxZ) {
+  if (!route) return null;
+  let best = null, bestZ = maxZ == null ? Infinity : maxZ;
+  for (const ev of routeEvents) {
+    const z = ev.d - progress;
+    if (z > 0.3 && z < bestZ) { bestZ = z; best = ev; }
+  }
+  return best;
+}
+
+function switchRouteAtJunction(ev, junction, neighbor, along, lateral) {
+  const nr = routeViaJunction(junction, neighbor, route.to, route.from, route.to);
+  if (nr.nodes.length < 2) return false;
+  route = nr;
+  rebuildRouteEvents();
+  progress = clamp(along, 0.1, Math.max(0.1, route.length - 0.1));
+  carX = clamp(lateral, -(ROAD_HALF - 1.05), ROAD_HALF - 1.05);
+  yaw = 0;
+  resetTraffic();
+  return true;
+}
+
+function passJunctionStraight(ev) {
+  if (!route) return;
+  if (ev.idx >= route.nodes.length - 1 || ev.idx < 1) return;
+  const prev = route.nodes[ev.idx - 1];
+  const junction = route.nodes[ev.idx];
+  const nextNode = route.nodes[ev.idx + 1];
+  const straight = neighborAfter(junction, prev, 0);
+  if (straight < 0 || straight === nextNode) return;
+  const overshoot = Math.max(0.05, progress - ev.d);
+  switchRouteAtJunction(ev, junction, straight, overshoot, carX);
+}
+
+function beginActiveTurn(ev, sign) {
+  if (!route || activeTurn || !ev) return false;
+  if (ev.idx < 1 || ev.idx >= route.nodes.length - 1) return false;
+  const prev = route.nodes[ev.idx - 1];
+  const junction = route.nodes[ev.idx];
+  const neighbor = neighborAfter(junction, prev, sign);
+  if (neighbor < 0) {
+    const now = performance.now();
+    if (now > turnWarnUntil) { turnWarnUntil = now + 1800; toast('Здесь поворот невозможен — край города'); }
+    return false;
+  }
+  const base = routeFrame(progress);
+  const evZ = ev.d - progress;
+  const rDes = turnRadiusFor(speed);
+  let R = sign > 0 ? evZ - TURN_LANE : evZ + TURN_LANE;
+  if (R < MIN_TURN_R) R = MIN_TURN_R;
+  R = Math.min(R, rDes + 4.5);
+  const p0 = routePoseAt(progress, carX, 0);
+  const right = rightOfHeading(base.heading);
+  activeTurn = {
+    sign, angle: 0, R,
+    startX: p0.x, startY: p0.y, startHeading: base.heading,
+    centerX: p0.x + right.x * sign * R, centerY: p0.y + right.y * sign * R,
+    evD: ev.d, evIdx: ev.idx, junction, prevNode: prev, nextNode: neighbor,
+    goalStop: route.to, fromLabel: route.from, toLabel: route.to,
+    startProgress: progress, lastRate: 0
+  };
+  // Pre-compute where the arc ends so the trip meter/remaining distance stay
+  // continuous while following the planned route.
+  const endPose = activeTurnPose({ ...activeTurn, angle: Math.PI / 2 });
+  const nw = nodeWorld(neighbor), jw = nodeWorld(junction);
+  const segLen = Math.hypot(nw.x - jw.x, nw.y - jw.y) || 1;
+  const ux = (nw.x - jw.x) / segLen, uy = (nw.y - jw.y) / segLen;
+  const outRight = rightOfHeading(Math.atan2(uy, ux));
+  const limit = ROAD_HALF - 1.05;
+  activeTurn.endAlong = Math.max(0.15, (endPose.x - jw.x) * ux + (endPose.y - jw.y) * uy);
+  activeTurn.endLateral = clamp((endPose.x - jw.x) * outRight.x + (endPose.y - jw.y) * outRight.y, -limit, limit);
+  activeTurn.planned = neighbor === route.nodes[ev.idx + 1];
+  activeTurn.endProgress = ev.d + activeTurn.endAlong;
+  yaw = 0;
+  turnWarnUntil = 0;
+  return true;
+}
+
+function completeActiveTurn() {
+  const t = activeTurn;
+  if (!t) return;
+  activeTurn = null;
+  if (t.planned) {
+    // The player followed the planned route: keep its events and progress seamlessly.
+    progress = clamp(t.endProgress, 0.1, Math.max(0.1, route.length - 0.1));
+    carX = t.endLateral;
+    yaw = 0;
+  } else {
+    route = routeViaJunction(t.junction, t.nextNode, t.goalStop, t.fromLabel, t.toLabel);
+    rebuildRouteEvents();
+    progress = clamp(t.endAlong, 0.1, Math.max(0.1, route.length - 0.1));
+    carX = t.endLateral;
+    yaw = 0;
+    resetTraffic();
+  }
+  steer = t.sign * 0.62;
+  turnSignalDir = t.sign;
+}
+
+function abortActiveTurn() {
+  if (!activeTurn) return;
+  const t = activeTurn;
+  activeTurn = null;
+  progress = t.startProgress;
+  yaw = -t.sign * Math.min(0.12, t.angle * 0.5);
+  steer = clamp(steer, -0.35, 0.35);
+}
+
+function effectiveRouteProgress() {
+  if (!activeTurn) return progress;
+  if (activeTurn.planned) {
+    const frac = clamp(activeTurn.angle / (Math.PI / 2), 0, 1);
+    return lerp(activeTurn.startProgress, activeTurn.endProgress, frac);
+  }
+  return progress + activeTurn.R * activeTurn.angle;
+}
+
 /* ---------- Trip flow ---------- */
 function clearDrivingInput() {
   gas = false; brake = false; keyLeft = false; keyRight = false; pointerLeft = false; pointerRight = false;
-  gasAmt = 0; brakeAmt = 0; steer = 0; lateralVel = 0;
+  gasAmt = 0; brakeAmt = 0; steer = 0; lateralVel = 0; yaw = 0; activeTurn = null;
   $('#gas').classList.remove('active'); $('#brake').classList.remove('active');
   $('#left').classList.remove('active'); $('#right').classList.remove('active');
 }
 
 function openDialog() {
-  if (phase !== 'pickup' || remaining() > ACT_RADIUS + 0.1 || speed > 4.5) return;
+  if (phase !== 'pickup' || activeTurn || remaining() > ACT_RADIUS + 0.1 || speed > 4.5) return;
   phase = 'boarding'; speed = 0; clearDrivingInput();
   const r = currentRide();
   setRoute(r.from, r.to, 'trip');
@@ -1246,6 +1545,7 @@ function openDialog() {
 
 function tryAction() {
   if (!running) return;
+  if (activeTurn) { toast('Завершите поворот'); return; }
   if (phase === 'pickup') {
     if (remaining() > PROMPT_RADIUS) return;
     if (remaining() > ACT_RADIUS + 0.1) { toast('Подъедьте ближе к остановке'); return; }
@@ -1390,6 +1690,10 @@ function resetTraffic() {
 
 function updateTraffic(dt, t) {
   worldTime = t;
+  const playerTurning = !!activeTurn || Math.abs(yaw) > 0.12;
+  const aheadTurn = activeTurn ? null : nextAheadEvent(34);
+  const turnZrel = activeTurn ? activeTurn.evD - progress : (aheadTurn ? aheadTurn.d - progress : null);
+  const turningLeft = activeTurn ? activeTurn.sign < 0 : yaw < -0.12;
   if (traffic.length) {
     const len = route ? route.length : 320;
     for (const car of traffic) {
@@ -1439,6 +1743,20 @@ function updateTraffic(dt, t) {
 
       // Cars slow gently before the player and yield when approaching a busy junction
       if (nearestGap > 0 && nearestGap < 24 && car.dir < 0) target = Math.min(target, Math.max(0, (nearestGap - 5) * 1.1));
+      // React to the taxi turning across the junction: brake, keep clear and let it finish.
+      if (playerTurning) {
+        const nearPlayer = Math.abs(zrel);
+        const nearJunction = turnZrel != null && zrel > turnZrel - 24 && zrel < turnZrel + 24;
+        if ((nearPlayer < 30 && (car.dir < 0 || turningLeft || nearJunction)) || (nearJunction && car.dir > 0 && zrel <= turnZrel + 4)) {
+          const gapToTurn = Math.max(0, Math.abs(zrel) - 6.5);
+          const lim = Math.max(0, gapToTurn * 0.72);
+          if (lim < target) { target = lim; car.yielding = true; }
+        } else {
+          car.yielding = false;
+        }
+      } else {
+        car.yielding = false;
+      }
       const accel = target > car.speed ? 2.5 : 8.8;
       const dv = clamp(target - car.speed, -accel * dt, accel * dt);
       if (dv < -0.06) car.braking = true;
@@ -1447,8 +1765,8 @@ function updateTraffic(dt, t) {
       car.s += car.dir * car.speed * dt;
     }
 
-    // Collision with the player's taxi
-    if (running && crashCooldown <= 0 && (phase === 'pickup' || phase === 'trip')) {
+    // Collision with the player's taxi (turning cars yield and are given room)
+    if (running && !activeTurn && crashCooldown <= 0 && (phase === 'pickup' || phase === 'trip')) {
       for (const car of traffic) {
         const zrel = car.s - progress;
         const k = CAR_KINDS[car.kind];
@@ -1470,7 +1788,10 @@ function updateTraffic(dt, t) {
   lastPedProgress = progress;
   for (const p of pedWalkers) {
     p.rel -= dp;
-    p.rel += p.walkSpeed * dt;
+    const nearTurn = playerTurning && turnZrel != null && p.rel > turnZrel - 11 && p.rel < turnZrel + 11;
+    p.yielding = nearTurn;
+    if (!nearTurn) p.rel += p.walkSpeed * dt;
+    else p.x += (p.side * 7.25 - p.x) * Math.min(1, dt * 4.5);
     if (p.rel < 2.5) { p.rel += 122; p.x = p.side * (6.85 + Math.random() * 0.75); }
     else if (p.rel > 127) { p.rel -= 122; }
   }
@@ -1550,7 +1871,7 @@ function initSnow() {
 
 function proj(x, y, z) {
   const iz = F / Math.max(z, 0.05);
-  return { x: cx + (x - carX) * iz, y: horizon + (EYE - y) * iz, s: iz };
+  return { x: cx - camShift + (x - carX) * iz, y: horizon + (EYE - y) * iz, s: iz };
 }
 
 function softEllipse(x, y, rx, ry, r, g, b, a) {
@@ -2202,7 +2523,7 @@ function drawWorldObjects(t) {
     if (zr > 1.6 && zr < 145) items.push({ z: car.s, type: 'car', o: car });
   }
   for (const p of pedWalkers) {
-    if (p.rel > 1.6 && p.rel < 95) items.push({ z: progress + p.rel, type: 'ped', o: { x: p.x, rel: p.rel, coat: p.coat, hat: p.hat, ph: t * 5.2 + p.ph, moving: true, bag: p.bag, scale: p.scale } });
+    if (p.rel > 1.6 && p.rel < 95) items.push({ z: progress + p.rel, type: 'ped', o: { x: p.x, rel: p.rel, coat: p.coat, hat: p.hat, ph: t * 5.2 + p.ph, moving: !p.yielding, bag: p.bag, scale: p.scale } });
   }
   // Pedestrians crossing at zebra crossings on their green phase (cars have red)
   if (routeEvents.length) {
@@ -2212,11 +2533,15 @@ function drawWorldObjects(t) {
       const st = signalPhase(t, ev.phase);
       const cyc = ((t + ev.phase) % SIGNAL_PERIOD + SIGNAL_PERIOD) % SIGNAL_PERIOD;
       const off = t * 6.2;
+      const turnHere = (activeTurn && Math.abs(ev.d - activeTurn.evD) < 1) || (Math.abs(yaw) > 0.12 && ev.d - progress > -5 && ev.d - progress < 28);
       if (st === 2) {
         const fracA = clamp((cyc - 12) / 9.4, 0, 1);
         const fracB = clamp((cyc - 12.5) / 9.4, 0, 1);
-        items.push({ z: progress + zebZ + 0.9, type: 'ped', o: { x: -6.5 + 13 * fracA, rel: zebZ + 0.9, coat: '#596a77', hat: '#d7b06a', ph: off, moving: true, bag: true, scale: 0.98 } });
-        items.push({ z: progress + zebZ + 1.25, type: 'ped', o: { x: 6.55 - 13 * fracB, rel: zebZ + 1.25, coat: '#7a5a48', hat: '#3b4b59', ph: off + 1.5, moving: true, bag: false, scale: 0.94 } });
+        // Pedestrians give way and wait at the curb while the taxi turns at this junction.
+        const pedAx = turnHere ? -6.8 : -6.5 + 13 * fracA;
+        const pedBx = turnHere ? 6.8 : 6.55 - 13 * fracB;
+        items.push({ z: progress + zebZ + 0.9, type: 'ped', o: { x: pedAx, rel: zebZ + 0.9, coat: '#596a77', hat: '#d7b06a', ph: off, moving: !turnHere, bag: true, scale: 0.98 } });
+        items.push({ z: progress + zebZ + 1.25, type: 'ped', o: { x: pedBx, rel: zebZ + 1.25, coat: '#7a5a48', hat: '#3b4b59', ph: off + 1.5, moving: !turnHere, bag: false, scale: 0.94 } });
       } else if (st === 0) {
         items.push({ z: progress + zebZ + 0.5, type: 'ped', o: { x: -6.95, rel: zebZ + 0.5, coat: '#596a77', hat: '#d7b06a', ph: t * 1.4, moving: false, bag: true, scale: 0.98 } });
         items.push({ z: progress + zebZ + 0.8, type: 'ped', o: { x: 6.95, rel: zebZ + 0.8, coat: '#7a5a48', hat: '#3b4b59', ph: t * 1.2 + 1.1, moving: false, bag: false, scale: 0.94 } });
@@ -2341,10 +2666,20 @@ function drawStopMarker(t) {
   if (visible) hud.stopLabel.style.transform = 'translate(' + left.toFixed(1) + 'px,' + top.toFixed(1) + 'px)';
 }
 
+function updateCamera(dt) {
+  const target = activeTurn
+    ? activeTurn.sign * clamp(activeTurn.angle / (Math.PI / 2), 0, 1) * 0.50
+    : clamp(yaw, -0.5, 0.5);
+  const rate = Math.abs(target) > Math.abs(camYaw) ? 4.2 : 2.1;
+  camYaw += clamp(target - camYaw, -rate * dt, rate * dt);
+  camShift = Math.tan(camYaw) * F * 0.55;
+}
+
 function drawScene(t) {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.clearRect(0, 0, W, H);
-  const roll = -steer * clamp(speed / 55, 0, 1) * 0.014;
+  camShift = Math.tan(camYaw) * F * 0.55;
+  const roll = -(camYaw * 0.055 + steer * 0.010 * clamp(speed / 40, 0, 1)) * clamp(speed / 15, 0, 1);
   const sx = shake > 0 ? (Math.random() - 0.5) * shake : 0;
   const sy = shake > 0 ? (Math.random() - 0.5) * shake * 0.65 : 0;
   ctx.save();
@@ -2383,9 +2718,13 @@ function updateDriving(dt) {
   gasAmt += clamp(throttle - gasAmt, -4.5 * dt, 3.6 * dt);
   brakeAmt += clamp(brakeInput - brakeAmt, -6 * dt, 5.5 * dt);
   const steerInput = canDrive ? ((keyRight || pointerRight ? 1 : 0) - (keyLeft || pointerLeft ? 1 : 0)) : 0;
-  const rate = Math.abs(steerInput) > Math.abs(steer) ? 3.4 : 4.4;
-  steer += clamp(steerInput - steer, -rate * dt, rate * dt);
-  if (!canDrive) { speed = 0; lateralVel = 0; return; }
+  const steerRate = Math.abs(steerInput) > Math.abs(steer) ? 3.4 : 4.4;
+  if (activeTurn) {
+    steer += clamp(activeTurn.sign * 0.95 - steer, -6 * dt, 6 * dt);
+  } else {
+    steer += clamp(steerInput - steer, -steerRate * dt, steerRate * dt);
+  }
+  if (!canDrive) { speed = 0; lateralVel = 0; yaw = 0; activeTurn = null; return; }
 
   let acc = 0;
   if (gasAmt > 0 && fuel > 0) {
@@ -2397,33 +2736,103 @@ function updateDriving(dt) {
   speed = clamp(speed + acc * dt, 0, MAX_SPEED);
   if (speed < 0.02 && !gas) speed = 0;
 
-  // lateral movement: the car follows the steering input within the roadway
-  const grip = clamp(speed / 16, 0, 1);
-  const targetLat = steer * Math.min(2.7, speed * 0.038) * grip;
-  lateralVel += (targetLat - lateralVel) * Math.min(1, dt * 5.5);
-  carX += lateralVel * dt;
   const limit = ROAD_HALF - 1.05;
-  if (carX > limit) {
-    carX = limit;
-    if (steer > 0.35 && speed > 32) triggerCrash('задели бордюр');
-    lateralVel = 0;
-  } else if (carX < -limit) {
-    carX = -limit;
-    if (steer < -0.35 && speed > 32) triggerCrash('задели бордюр');
-    lateralVel = 0;
+
+  if (activeTurn) {
+    // A committed 90-degree turn follows a circular arc. Releasing the button
+    // early (before ~14 degrees) cancels it; otherwise it finishes and straightens.
+    if (steerInput !== activeTurn.sign && activeTurn.angle < 0.24) {
+      abortActiveTurn();
+    } else if (speed > 0.65) {
+      const k = clamp(speed / TURN_MAX_SPEED, 0, 1);
+      const turnRate = lerp(1.7, 0.72, k) * clamp(speed / 5, 0.25, 1);
+      activeTurn.angle = Math.min(Math.PI / 2, activeTurn.angle + turnRate * dt);
+      activeTurn.lastRate = turnRate;
+      yaw = activeTurn.sign * activeTurn.angle;
+      if (activeTurn.angle >= Math.PI / 2 - 0.0001) completeActiveTurn();
+    }
+    if (activeTurn) hardTurnTime = Math.max(0, hardTurnTime - dt * 2);
   }
-  if (Math.abs(steer) > 0.85 && speed > 72) {
-    hardTurnTime += dt;
-    if (hardTurnTime > 1.15) { triggerCrash('резкий манёвр на скорости'); hardTurnTime = 0; }
-  } else {
-    hardTurnTime = Math.max(0, hardTurnTime - dt * 2);
+
+  if (!activeTurn) {
+    const sp = clamp(speed / MAX_SPEED, 0, 1);
+    const maxYaw = lerp(0.46, 0.15, sp);
+    const yawRate = lerp(1.25, 0.42, sp) * clamp(speed / 8, 0, 1);
+    if (steerInput !== 0 && speed > TURN_MIN_SPEED) {
+      const counterSteer = yaw * steerInput < -0.02;
+      if (counterSteer && speed > 34) {
+        // Direction changes at speed require straightening first.
+        yaw += clamp(-yaw, -yawRate * dt, yawRate * dt);
+      } else {
+        const targetYaw = steerInput * maxYaw * clamp(Math.abs(steer) + 0.12, 0, 1);
+        yaw += clamp(targetYaw - yaw, -yawRate * dt, yawRate * dt);
+      }
+    } else {
+      const centreRate = lerp(1.9, 0.72, sp) * clamp(speed / 6, 0.35, 1) + 0.35;
+      yaw += clamp(-yaw, -centreRate * dt, centreRate * dt);
+    }
+    if (speed < TURN_MIN_SPEED) yaw += clamp(-yaw, -2.6 * dt, 2.6 * dt);
+
+    // Near a junction, holding left/right commits to a real 90-degree turn.
+    if (steerInput !== 0) {
+      const ev = nextAheadEvent(46);
+      if (ev) {
+        const evZ = ev.d - progress;
+        const zone = turnEntryZone(steerInput, speed);
+        if (evZ <= zone && evZ > 0.3) {
+          if (speed < TURN_MIN_SPEED) {
+            const now = performance.now();
+            if (now > turnWarnUntil) { turnWarnUntil = now + 2200; toast('Нельзя поворачивать на месте — начните движение'); }
+          } else if (speed > TURN_MAX_SPEED) {
+            const now = performance.now();
+            if (now > turnWarnUntil) { turnWarnUntil = now + 1500; toast('Слишком быстро для поворота — притормозите'); }
+          } else if (evZ > 1.2) {
+            beginActiveTurn(ev, steerInput);
+          }
+        }
+      }
+    }
+
+    if (!activeTurn) {
+      const oldProgress = progress;
+      const ds = (speed / 3.6) * dt;
+      // Real curved trajectory: yaw changes the heading and the car moves along the arc.
+      carX += Math.sin(yaw) * ds;
+      progress = Math.min(routeLength(), progress + Math.cos(yaw) * ds);
+      if (progress > oldProgress) {
+        let guard = 0;
+        while (guard++ < 3) {
+          let crossed = null;
+          for (const ev of routeEvents) {
+            if (ev.d > oldProgress + 0.001 && ev.d <= progress + 0.001) { crossed = ev; break; }
+          }
+          if (!crossed) break;
+          const oldRoute = route;
+          passJunctionStraight(crossed);
+          if (route !== oldRoute) break;
+        }
+      }
+      if (carX > limit) {
+        carX = limit;
+        if (yaw > 0.17 && speed > 30) triggerCrash('задели бордюр');
+        yaw = Math.min(yaw, 0);
+      } else if (carX < -limit) {
+        carX = -limit;
+        if (yaw < -0.17 && speed > 30) triggerCrash('задели бордюр');
+        yaw = Math.max(yaw, 0);
+      }
+      if (Math.abs(steer) > 0.85 && speed > 72) {
+        hardTurnTime += dt;
+        if (hardTurnTime > 1.15) { triggerCrash('резкий манёвр на скорости'); hardTurnTime = 0; }
+      } else {
+        hardTurnTime = Math.max(0, hardTurnTime - dt * 2);
+      }
+    }
   }
 
   if (fuel > 0) fuel = Math.max(0, fuel - (gasAmt * 0.008 + speed * 0.00045 + 0.002) * dt);
   if (fuel <= 0 && gas && !emptyFuelNotice) { toast('Бензин закончился — машина замедляется'); emptyFuelNotice = true; }
   if (fuel > 0) emptyFuelNotice = false;
-
-  if (speed > 0) progress = Math.min(routeLength(), progress + (speed / 3.6) * dt);
 
   const left = remaining();
   if (left <= PROMPT_RADIUS && left > 0 && speed > 28 && !overspeedNotice) {
@@ -2568,6 +2977,8 @@ function loop(now) {
     crashCooldown = Math.max(0, crashCooldown - dt);
     shake = Math.max(0, shake - dt * 30);
     updateDriving(dt);
+    updateCamera(dt);
+    updateTurnSignals(dt);
     minuteAcc += dt;
     if (minuteAcc >= 8) { minuteAcc -= 8; minutes = (minutes + 1) % 1440; }
   }
